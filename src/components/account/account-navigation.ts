@@ -1,5 +1,14 @@
-import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import {
+  LitElement,
+  css,
+  html,
+  nothing,
+} from 'lit';
+
+import {
+  customElement,
+  property,
+} from 'lit/decorators.js';
 
 import '@material/web/icon/icon.js';
 
@@ -27,31 +36,38 @@ const DEFAULT_ITEMS: AccountNavigationItem[] = [
     label: 'Orders',
     icon: 'shopping_bag',
     path: '/orders',
+    exact: true,
   },
   {
     label: 'Wishlist',
     icon: 'favorite',
     path: '/wishlist',
+    exact: true,
   },
   {
     label: 'Reviews',
     icon: 'rate_review',
     path: '/reviews',
+    exact: true,
   },
 ];
 
 @customElement('elan-account-navigation')
 export class ElanAccountNavigation extends LitElement {
   @property({ type: String })
-  currentPath = '/account/profile';
+  currentPath = '/profile';
 
   @property({ type: String })
-  basePath = '/account';
+  basePath = '';
 
   @property({ attribute: false })
-  items: AccountNavigationItem[] = DEFAULT_ITEMS;
+  items: AccountNavigationItem[] =
+    DEFAULT_ITEMS;
 
-  @property({ type: Boolean, reflect: true })
+  @property({
+    type: Boolean,
+    reflect: true,
+  })
   compact = false;
 
   static styles = css`
@@ -103,7 +119,8 @@ export class ElanAccountNavigation extends LitElement {
     }
 
     .navigation-item:focus-visible {
-      outline: 3px solid rgb(123 30 58 / 22%);
+      outline: 3px solid
+        rgb(123 30 58 / 22%);
       outline-offset: 2px;
     }
 
@@ -169,35 +186,73 @@ export class ElanAccountNavigation extends LitElement {
     }
   `;
 
-  private normalizePath(path: string): string {
+  private normalizePath(
+    path: string,
+  ): string {
     if (!path) {
       return '/';
     }
 
-    const withoutQuery = path.split('?')[0] ?? path;
-    const withoutHash = withoutQuery.split('#')[0] ?? withoutQuery;
+    const withoutQuery =
+      path.split('?')[0] ?? path;
 
-    if (withoutHash.length > 1 && withoutHash.endsWith('/')) {
-      return withoutHash.slice(0, -1);
+    const withoutHash =
+      withoutQuery.split('#')[0] ??
+      withoutQuery;
+
+    const pathWithLeadingSlash =
+      withoutHash.startsWith('/')
+        ? withoutHash
+        : `/${withoutHash}`;
+
+    if (
+      pathWithLeadingSlash.length > 1 &&
+      pathWithLeadingSlash.endsWith('/')
+    ) {
+      return pathWithLeadingSlash.slice(
+        0,
+        -1,
+      );
     }
 
-    return withoutHash;
+    return pathWithLeadingSlash;
   }
 
-  private getItemPath(item: AccountNavigationItem): string {
+  private getItemPath(
+    item: AccountNavigationItem,
+  ): string {
+    /*
+     * Standalone:
+     * basePath = ''
+     * النتيجة: /profile
+     *
+     * Shell integration:
+     * basePath = '/account'
+     * النتيجة: /account/profile
+     */
     const normalizedBasePath =
-      this.basePath === '/'
+      this.basePath.trim() === '' ||
+      this.basePath.trim() === '/'
         ? ''
-        : this.normalizePath(this.basePath);
+        : this.normalizePath(
+            this.basePath,
+          );
 
     return `${normalizedBasePath}${item.path}`;
   }
 
-  private isItemActive(item: AccountNavigationItem): boolean {
-    const currentPath = this.normalizePath(this.currentPath);
-    const itemPath = this.normalizePath(
-      this.getItemPath(item),
-    );
+  private isItemActive(
+    item: AccountNavigationItem,
+  ): boolean {
+    const currentPath =
+      this.normalizePath(
+        this.currentPath,
+      );
+
+    const itemPath =
+      this.normalizePath(
+        this.getItemPath(item),
+      );
 
     if (item.exact) {
       return currentPath === itemPath;
@@ -205,7 +260,9 @@ export class ElanAccountNavigation extends LitElement {
 
     return (
       currentPath === itemPath ||
-      currentPath.startsWith(`${itemPath}/`)
+      currentPath.startsWith(
+        `${itemPath}/`,
+      )
     );
   }
 
@@ -219,20 +276,37 @@ export class ElanAccountNavigation extends LitElement {
       event.shiftKey ||
       event.altKey;
 
-    if (hasModifier || event.button !== 0) {
+    /*
+     * نسمح بسلوك المتصفح الطبيعي عند:
+     * Ctrl + Click
+     * Shift + Click
+     * Middle Click
+     */
+    if (
+      hasModifier ||
+      event.button !== 0
+    ) {
       return;
     }
 
     event.preventDefault();
 
+    const path =
+      this.getItemPath(item);
+
     this.dispatchEvent(
-      new CustomEvent('elan:navigate', {
-        detail: {
-          path: this.getItemPath(item),
+      new CustomEvent(
+        'elan:navigate',
+        {
+          detail: {
+            path,
+            replace: false,
+          },
+          bubbles: true,
+          composed: true,
+          cancelable: true,
         },
-        bubbles: true,
-        composed: true,
-      }),
+      ),
     );
   }
 
@@ -240,18 +314,34 @@ export class ElanAccountNavigation extends LitElement {
     return html`
       <nav aria-label="Account navigation">
         ${this.items.map((item) => {
-          const active = this.isItemActive(item);
-          const itemPath = this.getItemPath(item);
+          const active =
+            this.isItemActive(item);
+
+          const itemPath =
+            this.getItemPath(item);
 
           return html`
             <a
-              class=${`navigation-item${active ? ' active' : ''}`}
+              class=${`navigation-item${
+                active ? ' active' : ''
+              }`}
               href=${itemPath}
-              aria-current=${active ? 'page' : nothing}
-              @click=${(event: MouseEvent) =>
-                this.handleNavigation(event, item)}
+              aria-current=${
+                active
+                  ? 'page'
+                  : nothing
+              }
+              @click=${
+                (event: MouseEvent) =>
+                  this.handleNavigation(
+                    event,
+                    item,
+                  )
+              }
             >
-              <md-icon aria-hidden="true">
+              <md-icon
+                aria-hidden="true"
+              >
                 ${item.icon}
               </md-icon>
 
@@ -268,6 +358,7 @@ export class ElanAccountNavigation extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'elan-account-navigation': ElanAccountNavigation;
+    'elan-account-navigation':
+      ElanAccountNavigation;
   }
 }
