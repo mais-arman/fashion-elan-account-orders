@@ -1,9 +1,15 @@
-import { LitElement, css, html } from 'lit';
+import {
+  LitElement,
+  css,
+  html,
+} from 'lit';
+
 import {
   customElement,
   state,
 } from 'lit/decorators.js';
 
+import '../pages/edit-profile-page';
 import '../pages/login-page';
 import '../pages/profile-page';
 import '../pages/register-page';
@@ -11,20 +17,29 @@ import '../pages/register-page';
 import {
   APP_EVENTS,
 } from '../events/event-names';
+
 import type {
+  NavigateDetail,
   UserLoggedInDetail,
 } from '../events/event-types';
-import type { User } from '../models/user.model';
+
+import type {
+  User,
+} from '../models/user.model';
+
 import {
   authService,
 } from '../services/auth.service';
+
 import {
   globalStyles,
 } from '../styles/global-styles';
+
 import {
   requestNavigation,
   resolveRoute,
 } from './app-router';
+
 import {
   type AppRoute,
   isProtectedRoute,
@@ -45,6 +60,7 @@ export class ElanAccountApp extends LitElement {
     ...globalStyles,
     css`
       :host {
+        display: block;
         min-height: 100vh;
       }
 
@@ -53,7 +69,9 @@ export class ElanAccountApp extends LitElement {
         min-height: 100vh;
         padding: var(--elan-space-3);
         place-items: center;
-        background: var(--elan-color-background);
+        background:
+          var(--elan-color-background);
+        box-sizing: border-box;
       }
 
       .placeholder-card {
@@ -67,6 +85,22 @@ export class ElanAccountApp extends LitElement {
           var(--elan-color-surface);
         box-shadow:
           var(--elan-shadow-sm);
+        box-sizing: border-box;
+      }
+
+      .placeholder-card h1 {
+        margin: 0;
+        color:
+          var(--elan-color-text);
+        font-size: 1.75rem;
+        line-height: 1.25;
+      }
+
+      .placeholder-card p {
+        margin: var(--elan-space-2) 0 0;
+        color:
+          var(--elan-color-text-muted);
+        line-height: 1.6;
       }
     `,
   ];
@@ -94,6 +128,16 @@ export class ElanAccountApp extends LitElement {
       this.handleUserLoggedOut,
     );
 
+    /*
+     * أحداث التنقل الصادرة من العناصر الموجودة داخل
+     * Shadow DOM تصل إلى elan-account-app لأن الحدث
+     * يستخدم bubbles: true وcomposed: true.
+     */
+    this.addEventListener(
+      APP_EVENTS.NAVIGATE,
+      this.handleNavigationRequest as EventListener,
+    );
+
     this.applyRouteGuard();
   }
 
@@ -118,6 +162,11 @@ export class ElanAccountApp extends LitElement {
       this.handleUserLoggedOut,
     );
 
+    this.removeEventListener(
+      APP_EVENTS.NAVIGATE,
+      this.handleNavigationRequest as EventListener,
+    );
+
     super.disconnectedCallback();
   }
 
@@ -136,15 +185,20 @@ export class ElanAccountApp extends LitElement {
 
       case ROUTES.PROFILE:
         return html`
-          <elan-profile-page
-            .user=${this.currentUser}
-          ></elan-profile-page>
+          <elan-profile-page>
+          </elan-profile-page>
+        `;
+
+      case ROUTES.EDIT_PROFILE:
+        return html`
+          <elan-edit-profile-page>
+          </elan-edit-profile-page>
         `;
 
       case ROUTES.ORDERS:
         return this.renderComingSoon(
           'Order history',
-          'Order history will be implemented in the next feature.',
+          'Order history will be implemented in Phase 6.',
         );
 
       case ROUTES.WISHLIST:
@@ -156,13 +210,7 @@ export class ElanAccountApp extends LitElement {
       case ROUTES.REVIEWS:
         return this.renderComingSoon(
           'Reviews',
-          'Reviews and ratings will be implemented in a later feature.',
-        );
-
-      case ROUTES.EDIT_PROFILE:
-        return this.renderComingSoon(
-          'Edit profile',
-          'Profile editing will be implemented in the next stage.',
+          'Reviews and ratings will be implemented in a later phase.',
         );
 
       default:
@@ -191,7 +239,40 @@ export class ElanAccountApp extends LitElement {
       window.location.pathname,
     );
 
+    /*
+     * نقرأ المستخدم من الخدمة مرة أخرى، لأن حالة
+     * الجلسة قد تكون تغيرت قبل حدوث popstate.
+     */
+    this.currentUser =
+      authService.getCurrentUser();
+
     this.applyRouteGuard();
+  };
+
+  private handleNavigationRequest = (
+    event: Event,
+  ): void => {
+    const customEvent =
+      event as CustomEvent<NavigateDetail>;
+
+    /*
+     * نوقف وصول الحدث الأصلي إلى window؛ لأن
+     * requestNavigation سيرسل حدثًا جديدًا إلى window
+     * حتى يستطيع Shell اعتراضه عند الدمج.
+     */
+    customEvent.stopPropagation();
+
+    const requestedPath =
+      customEvent.detail?.path;
+
+    if (!requestedPath) {
+      return;
+    }
+
+    requestNavigation(
+      requestedPath,
+      customEvent.detail.replace ?? false,
+    );
   };
 
   private handleUserLoggedIn = (

@@ -16,6 +16,7 @@ import '@material/web/icon/icon.js';
 import '@material/web/textfield/outlined-text-field.js';
 
 import '../components/account/account-layout';
+import '../components/account/address-list';
 import '../components/shared/elan-avatar';
 import '../components/shared/elan-loading-state';
 import '../components/shared/elan-page-container';
@@ -98,7 +99,8 @@ export class ElanEditProfilePage extends LitElement {
 
     .form-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 240px;
+      grid-template-columns:
+        minmax(0, 1fr) 240px;
       align-items: start;
       gap: 32px;
       margin-top: 28px;
@@ -106,7 +108,8 @@ export class ElanEditProfilePage extends LitElement {
 
     .form-fields {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
       gap: 20px;
     }
 
@@ -116,7 +119,8 @@ export class ElanEditProfilePage extends LitElement {
 
     md-outlined-text-field {
       width: 100%;
-      --md-outlined-text-field-container-shape: 12px;
+      --md-outlined-text-field-container-shape:
+        12px;
       --md-sys-color-primary:
         var(
           --elan-color-primary,
@@ -265,9 +269,11 @@ export class ElanEditProfilePage extends LitElement {
     this.errorMessage = '';
 
     try {
-      const profile = profileService.getProfile();
+      const profile =
+        profileService.getProfile();
 
       this.profile = profile;
+
       this.formValues = {
         firstName: profile.firstName,
         lastName: profile.lastName,
@@ -285,9 +291,13 @@ export class ElanEditProfilePage extends LitElement {
     }
   }
 
-  private getFieldValue(event: Event): string {
+  private getFieldValue(
+    event: Event,
+  ): string {
     const field =
-      event.currentTarget as MaterialValueField | null;
+      event.currentTarget as
+        | MaterialValueField
+        | null;
 
     return field?.value ?? '';
   }
@@ -296,28 +306,34 @@ export class ElanEditProfilePage extends LitElement {
     fieldName: ProfileFieldName,
     event: Event,
   ): void {
-    const value = this.getFieldValue(event);
+    const value =
+      this.getFieldValue(event);
 
     this.formValues = {
       ...this.formValues,
       [fieldName]: value,
     };
 
-    if (this.validationErrors[fieldName]) {
+    if (
+      this.validationErrors[fieldName]
+    ) {
       const updatedErrors = {
         ...this.validationErrors,
       };
 
       delete updatedErrors[fieldName];
 
-      this.validationErrors = updatedErrors;
+      this.validationErrors =
+        updatedErrors;
     }
 
     this.successMessage = '';
     this.errorMessage = '';
   }
 
-  private handleSubmit(event: SubmitEvent): void {
+  private handleSubmit(
+    event: SubmitEvent,
+  ): void {
     event.preventDefault();
 
     if (this.isSaving) {
@@ -325,7 +341,9 @@ export class ElanEditProfilePage extends LitElement {
     }
 
     const validationResult =
-      validateProfileForm(this.formValues);
+      validateProfileForm(
+        this.formValues,
+      );
 
     this.validationErrors =
       validationResult.errors;
@@ -333,6 +351,7 @@ export class ElanEditProfilePage extends LitElement {
     if (!validationResult.isValid) {
       this.errorMessage =
         'Please correct the highlighted fields.';
+
       return;
     }
 
@@ -341,17 +360,19 @@ export class ElanEditProfilePage extends LitElement {
     this.errorMessage = '';
 
     try {
-      const input: EditableCustomerProfile = {
-        firstName:
-          this.formValues.firstName.trim(),
-        lastName:
-          this.formValues.lastName.trim(),
-        phone: this.formValues.phone.trim(),
-        dateOfBirth:
-          this.formValues.dateOfBirth.trim(),
-        avatarUrl:
-          this.formValues.avatarUrl.trim(),
-      };
+      const input:
+        EditableCustomerProfile = {
+          firstName:
+            this.formValues.firstName.trim(),
+          lastName:
+            this.formValues.lastName.trim(),
+          phone:
+            this.formValues.phone.trim(),
+          dateOfBirth:
+            this.formValues.dateOfBirth.trim(),
+          avatarUrl:
+            this.formValues.avatarUrl.trim(),
+        };
 
       const result =
         profileService.updateProfile(input);
@@ -364,14 +385,18 @@ export class ElanEditProfilePage extends LitElement {
           : 'No profile changes were detected.';
 
       this.dispatchEvent(
-        new CustomEvent('elan:profile-updated', {
-          detail: {
-            profile: result.profile,
-            updatedFields: result.updatedFields,
+        new CustomEvent(
+          'elan:profile-updated',
+          {
+            detail: {
+              profile: result.profile,
+              updatedFields:
+                result.updatedFields,
+            },
+            bubbles: true,
+            composed: true,
           },
-          bubbles: true,
-          composed: true,
-        }),
+        ),
       );
     } catch (error: unknown) {
       this.errorMessage =
@@ -381,6 +406,29 @@ export class ElanEditProfilePage extends LitElement {
     } finally {
       this.isSaving = false;
     }
+  }
+
+  private handleAddressProfileUpdated(
+    event: CustomEvent<{
+      profile: CustomerProfile;
+      updatedFields: string[];
+    }>,
+  ): void {
+    event.stopPropagation();
+
+    this.profile =
+      event.detail.profile;
+
+    this.dispatchEvent(
+      new CustomEvent(
+        'elan:profile-updated',
+        {
+          detail: event.detail,
+          bubbles: true,
+          composed: true,
+        },
+      ),
+    );
   }
 
   private navigateToProfile(): void {
@@ -439,8 +487,12 @@ export class ElanEditProfilePage extends LitElement {
           .currentPath=${currentPath}
           .basePath=${basePath}
           .userName=${this.displayName}
-          .userEmail=${this.profile?.email ?? ''}
-          .avatarUrl=${this.formValues.avatarUrl}
+          .userEmail=${
+            this.profile?.email ?? ''
+          }
+          .avatarUrl=${
+            this.formValues.avatarUrl
+          }
         >
           <div class="page-content">
             <elan-surface-card
@@ -464,77 +516,98 @@ export class ElanEditProfilePage extends LitElement {
                       label="First name"
                       required
                       autocomplete="given-name"
-                      .value=${this.formValues.firstName}
+                      .value=${
+                        this.formValues
+                          .firstName
+                      }
                       .error=${Boolean(
-                        this.validationErrors.firstName,
+                        this.validationErrors
+                          .firstName,
                       )}
                       .errorText=${
-                        this.validationErrors.firstName ??
-                        ''
+                        this.validationErrors
+                          .firstName ?? ''
                       }
-                      @input=${(event: Event) =>
-                        this.updateField(
-                          'firstName',
-                          event,
-                        )}
+                      @input=${
+                        (event: Event) =>
+                          this.updateField(
+                            'firstName',
+                            event,
+                          )
+                      }
                     ></md-outlined-text-field>
 
                     <md-outlined-text-field
                       label="Last name"
                       required
                       autocomplete="family-name"
-                      .value=${this.formValues.lastName}
+                      .value=${
+                        this.formValues
+                          .lastName
+                      }
                       .error=${Boolean(
-                        this.validationErrors.lastName,
+                        this.validationErrors
+                          .lastName,
                       )}
                       .errorText=${
-                        this.validationErrors.lastName ??
-                        ''
+                        this.validationErrors
+                          .lastName ?? ''
                       }
-                      @input=${(event: Event) =>
-                        this.updateField(
-                          'lastName',
-                          event,
-                        )}
+                      @input=${
+                        (event: Event) =>
+                          this.updateField(
+                            'lastName',
+                            event,
+                          )
+                      }
                     ></md-outlined-text-field>
 
                     <md-outlined-text-field
                       label="Phone number"
                       type="tel"
                       autocomplete="tel"
-                      .value=${this.formValues.phone}
+                      .value=${
+                        this.formValues.phone
+                      }
                       .error=${Boolean(
-                        this.validationErrors.phone,
+                        this.validationErrors
+                          .phone,
                       )}
                       .errorText=${
-                        this.validationErrors.phone ??
-                        ''
+                        this.validationErrors
+                          .phone ?? ''
                       }
-                      @input=${(event: Event) =>
-                        this.updateField(
-                          'phone',
-                          event,
-                        )}
+                      @input=${
+                        (event: Event) =>
+                          this.updateField(
+                            'phone',
+                            event,
+                          )
+                      }
                     ></md-outlined-text-field>
 
                     <md-outlined-text-field
                       label="Date of birth"
                       type="date"
                       .value=${
-                        this.formValues.dateOfBirth
+                        this.formValues
+                          .dateOfBirth
                       }
                       .error=${Boolean(
-                        this.validationErrors.dateOfBirth,
+                        this.validationErrors
+                          .dateOfBirth,
                       )}
                       .errorText=${
                         this.validationErrors
                           .dateOfBirth ?? ''
                       }
-                      @input=${(event: Event) =>
-                        this.updateField(
-                          'dateOfBirth',
-                          event,
-                        )}
+                      @input=${
+                        (event: Event) =>
+                          this.updateField(
+                            'dateOfBirth',
+                            event,
+                          )
+                      }
                     ></md-outlined-text-field>
 
                     <md-outlined-text-field
@@ -543,34 +616,47 @@ export class ElanEditProfilePage extends LitElement {
                       type="url"
                       autocomplete="url"
                       supporting-text="Use a public HTTP or HTTPS image URL."
-                      .value=${this.formValues.avatarUrl}
+                      .value=${
+                        this.formValues
+                          .avatarUrl
+                      }
                       .error=${Boolean(
-                        this.validationErrors.avatarUrl,
+                        this.validationErrors
+                          .avatarUrl,
                       )}
                       .errorText=${
-                        this.validationErrors.avatarUrl ??
-                        ''
+                        this.validationErrors
+                          .avatarUrl ?? ''
                       }
-                      @input=${(event: Event) =>
-                        this.updateField(
-                          'avatarUrl',
-                          event,
-                        )}
+                      @input=${
+                        (event: Event) =>
+                          this.updateField(
+                            'avatarUrl',
+                            event,
+                          )
+                      }
                     ></md-outlined-text-field>
 
-                    <div class="email-notice full-width">
-                      <md-icon aria-hidden="true">
+                    <div
+                      class="email-notice full-width"
+                    >
+                      <md-icon
+                        aria-hidden="true"
+                      >
                         lock
                       </md-icon>
 
                       <span>
-                        Your email address is managed by
-                        the authentication service and
-                        cannot be changed from this form.
-                        Current email:
+                        Your email address is
+                        managed by the
+                        authentication service and
+                        cannot be changed from
+                        this form. Current email:
                         <strong>
-                          ${this.profile?.email ||
-                          'Not available'}
+                          ${
+                            this.profile?.email ||
+                            'Not available'
+                          }
                         </strong>
                       </span>
                     </div>
@@ -582,8 +668,13 @@ export class ElanEditProfilePage extends LitElement {
                   >
                     <elan-avatar
                       size="x-large"
-                      .src=${this.formValues.avatarUrl}
-                      .name=${this.displayName}
+                      .src=${
+                        this.formValues
+                          .avatarUrl
+                      }
+                      .name=${
+                        this.displayName
+                      }
                       .alt=${`${this.displayName} profile image preview`}
                     ></elan-avatar>
 
@@ -591,9 +682,12 @@ export class ElanEditProfilePage extends LitElement {
                       Profile preview
                     </p>
 
-                    <p class="avatar-description">
-                      The initials will be displayed when
-                      no valid image is available.
+                    <p
+                      class="avatar-description"
+                    >
+                      The initials will be
+                      displayed when no valid
+                      image is available.
                     </p>
                   </aside>
                 </div>
@@ -605,7 +699,10 @@ export class ElanEditProfilePage extends LitElement {
                         role="status"
                         aria-live="polite"
                       >
-                        ${this.successMessage}
+                        ${
+                          this
+                            .successMessage
+                        }
                       </div>
                     `
                   : nothing}
@@ -616,7 +713,9 @@ export class ElanEditProfilePage extends LitElement {
                         class="message error"
                         role="alert"
                       >
-                        ${this.errorMessage}
+                        ${
+                          this.errorMessage
+                        }
                       </div>
                     `
                   : nothing}
@@ -624,15 +723,22 @@ export class ElanEditProfilePage extends LitElement {
                 <div class="form-actions">
                   <md-text-button
                     type="button"
-                    ?disabled=${this.isSaving}
-                    @click=${this.navigateToProfile}
+                    ?disabled=${
+                      this.isSaving
+                    }
+                    @click=${
+                      this
+                        .navigateToProfile
+                    }
                   >
                     Cancel
                   </md-text-button>
 
                   <md-filled-button
                     type="submit"
-                    ?disabled=${this.isSaving}
+                    ?disabled=${
+                      this.isSaving
+                    }
                   >
                     <md-icon slot="icon">
                       ${this.isSaving
@@ -647,6 +753,26 @@ export class ElanEditProfilePage extends LitElement {
                 </div>
               </form>
             </elan-surface-card>
+
+            ${this.profile
+              ? html`
+                  <elan-surface-card
+                    padding="large"
+                    ariaLabel="Address management"
+                  >
+                    <elan-address-list
+                      .addresses=${
+                        this.profile
+                          .addresses
+                      }
+                      @elan:profile-updated=${
+                        this
+                          .handleAddressProfileUpdated
+                      }
+                    ></elan-address-list>
+                  </elan-surface-card>
+                `
+              : nothing}
           </div>
         </elan-account-layout>
       </elan-page-container>
