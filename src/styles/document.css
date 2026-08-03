@@ -1,0 +1,32 @@
+:root {
+  font-family: 'Roboto', Arial, sans-serif;
+  color: #211a1d;
+  background: #fff9f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #fff9f6;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #fff9f6;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+elan-account-app {
+  display: block;
+  min-height: 100vh;
+}
