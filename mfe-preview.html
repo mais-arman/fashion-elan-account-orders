@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="description"
+      content="Local preview for the Fashion ELAN Account and Orders microfrontend bundle."
+    />
+
+    <title>ELAN Account MFE Preview</title>
+
+    <link
+      rel="stylesheet"
+      href="/dist/mfe/elan-account.css"
+    />
+
+    <style>
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        background: #f7f4f1;
+      }
+
+      elan-account-app {
+        display: block;
+        min-height: 100vh;
+      }
+
+      .bundle-error {
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 24px;
+        border: 1px solid #b42318;
+        border-radius: 12px;
+        background: #fef3f2;
+        color: #7a271a;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+
+  <body>
+    <elan-account-app></elan-account-app>
+
+    <script type="module">
+      const errorContainer = document.createElement('div');
+
+      try {
+        const bundle = await import('/dist/mfe/elan-account.js');
+
+        console.info(
+          '[ELAN Host Preview] Bundle loaded:',
+          bundle.ELAN_ACCOUNT_ELEMENT_NAME
+        );
+
+        console.info(
+          '[ELAN Host Preview] Element registered:',
+          bundle.isElanAccountRegistered()
+        );
+      } catch (error) {
+        console.error(
+          '[ELAN Host Preview] Failed to load the microfrontend bundle.',
+          error
+        );
+
+        errorContainer.className = 'bundle-error';
+        errorContainer.textContent =
+          'The ELAN Account microfrontend bundle could not be loaded. Run "npm run build" before opening this preview.';
+
+        document.body.replaceChildren(errorContainer);
+      }
+    </script>
+  </body>
+</html>

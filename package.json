@@ -9,8 +9,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "typecheck": "tsc --noEmit",
+    "build:app": "vite build",
+    "build:mfe": "vite build --config vite.config.mfe.ts",
+    "build": "npm run typecheck && npm run build:app && npm run build:mfe",
+    "preview": "vite preview",
+    "preview:mfe": "vite --host 0.0.0.0 --open /mfe-preview.html"
   },
   "dependencies": {
     "@material/web": "^2.5.0",
