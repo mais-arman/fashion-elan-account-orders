@@ -15,6 +15,7 @@ import '../pages/order-details-page';
 import '../pages/orders-page';
 import '../pages/profile-page';
 import '../pages/register-page';
+import '../pages/wishlist-page';
 
 import {
   APP_EVENTS,
@@ -216,10 +217,10 @@ export class ElanAccountApp extends LitElement {
         `;
 
       case ROUTES.WISHLIST:
-        return this.renderComingSoon(
-          'Wishlist',
-          'Wishlist products will be received from the Catalog microfrontend.',
-        );
+        return html`
+          <elan-wishlist-page>
+          </elan-wishlist-page>
+        `;
 
       case ROUTES.REVIEWS:
         return this.renderComingSoon(

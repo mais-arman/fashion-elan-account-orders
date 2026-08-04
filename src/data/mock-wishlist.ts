@@ -1,0 +1,65 @@
+import type { WishlistItem } from '../models/wishlist.model';
+
+export const mockWishlistItems: WishlistItem[] = [
+  {
+    id: 'wishlist-001',
+    productId: 'product-101',
+    name: 'Classic Tailored Blazer',
+    category: 'Women / Jackets',
+    brand: 'Elan Studio',
+    imageUrl:
+      'https://images.unsplash.com/photo-1591369822096-ffd140ec948f?auto=format&fit=crop&w=900&q=80',
+    price: 89.99,
+    originalPrice: 119.99,
+    currency: 'USD',
+    color: 'Burgundy',
+    size: 'M',
+    inStock: true,
+    addedAt: '2026-07-28T10:30:00.000Z',
+  },
+  {
+    id: 'wishlist-002',
+    productId: 'product-102',
+    name: 'Satin Evening Dress',
+    category: 'Women / Dresses',
+    brand: 'Maison Elan',
+    imageUrl:
+      'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=80',
+    price: 124.5,
+    currency: 'USD',
+    color: 'Black',
+    size: 'S',
+    inStock: true,
+    addedAt: '2026-07-29T13:15:00.000Z',
+  },
+  {
+    id: 'wishlist-003',
+    productId: 'product-103',
+    name: 'Minimal Leather Handbag',
+    category: 'Accessories / Bags',
+    brand: 'Elan Atelier',
+    imageUrl:
+      'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80',
+    price: 74,
+    originalPrice: 92,
+    currency: 'USD',
+    color: 'Tan',
+    inStock: true,
+    addedAt: '2026-07-30T08:45:00.000Z',
+  },
+  {
+    id: 'wishlist-004',
+    productId: 'product-104',
+    name: 'Relaxed Linen Shirt',
+    category: 'Women / Shirts',
+    brand: 'Elan Essentials',
+    imageUrl:
+      'https://images.unsplash.com/photo-1605763240000-7e93b172d754?auto=format&fit=crop&w=900&q=80',
+    price: 46.99,
+    currency: 'USD',
+    color: 'Ivory',
+    size: 'L',
+    inStock: false,
+    addedAt: '2026-08-01T16:20:00.000Z',
+  },
+];
