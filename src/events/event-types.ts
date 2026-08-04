@@ -1,4 +1,9 @@
 import type {
+  CustomerProfile,
+  EditableCustomerProfile,
+} from '../models/profile.model';
+
+import type {
   Review,
   ReviewSummary,
 } from '../models/review.model';
@@ -26,7 +31,10 @@ export interface UserLoggedOutDetail {
 }
 
 export interface ProfileUpdatedDetail {
-  user: User;
+  profile: CustomerProfile;
+  updatedFields: Array<
+    keyof EditableCustomerProfile
+  >;
 }
 
 export interface NavigateDetail {
@@ -48,6 +56,11 @@ export interface WishlistUpdatedDetail {
   summary: WishlistSummary;
 }
 
+export type AddToCartSource =
+  | 'wishlist'
+  | 'catalog'
+  | 'product-details';
+
 export interface AddToCartDetail {
   productId: string;
   name: string;
@@ -57,7 +70,7 @@ export interface AddToCartDetail {
   quantity: number;
   selectedColor?: string;
   selectedSize?: string;
-  source: 'wishlist';
+  source: AddToCartSource;
 }
 
 export interface ReviewSubmittedDetail {
