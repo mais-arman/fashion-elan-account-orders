@@ -1,15 +1,25 @@
-import { LitElement, css, html } from 'lit';
+import {
+  LitElement,
+  css,
+  html,
+  nothing,
+} from 'lit';
+
 import {
   customElement,
   property,
+  state,
 } from 'lit/decorators.js';
 
 import '@material/web/button/text-button.js';
 import '@material/web/icon/icon.js';
 import '@material/web/iconbutton/icon-button.js';
 
-import type { Address } from '../../models/address.model';
+import type {
+  Address,
+} from '../../models/address.model';
 
+import '../shared/elan-confirm-dialog';
 import '../shared/elan-status-chip';
 
 @customElement('elan-address-card')
@@ -17,31 +27,52 @@ export class ElanAddressCard extends LitElement {
   @property({ attribute: false })
   address: Address | null = null;
 
+  @property({ type: Boolean })
+  busy = false;
+
+  @state()
+  private deleteDialogOpen = false;
+
   static styles = css`
     :host {
       display: block;
     }
 
+    * {
+      box-sizing: border-box;
+    }
+
     .address-card {
       position: relative;
       display: flex;
+      height: 100%;
       flex-direction: column;
       gap: 18px;
-      height: 100%;
-      padding: 20px;
-      border: 1px solid rgb(33 26 29 / 10%);
+      border: 1px solid
+        rgb(33 26 29 / 10%);
       border-radius: 16px;
       background:
         var(
           --elan-color-surface,
-          var(--color-surface, #ffffff)
+          var(
+            --color-surface,
+            #ffffff
+          )
         );
-      box-sizing: border-box;
+      padding: 20px;
     }
 
     .address-card.default {
-      border-color: rgb(123 30 58 / 32%);
-      box-shadow: 0 8px 24px rgb(123 30 58 / 8%);
+      border-color:
+        rgb(123 30 58 / 32%);
+      box-shadow:
+        0 8px 24px
+        rgb(123 30 58 / 8%);
+    }
+
+    .address-card.busy {
+      pointer-events: none;
+      opacity: 0.68;
     }
 
     .card-header {
@@ -53,23 +84,27 @@ export class ElanAddressCard extends LitElement {
 
     .title-group {
       display: flex;
+      min-width: 0;
       align-items: flex-start;
       gap: 12px;
-      min-width: 0;
     }
 
     .icon-container {
       display: grid;
-      flex-shrink: 0;
       width: 42px;
       height: 42px;
+      flex-shrink: 0;
       place-items: center;
       border-radius: 12px;
-      background: rgb(123 30 58 / 9%);
+      background:
+        rgb(123 30 58 / 9%);
       color:
         var(
           --elan-color-primary,
-          var(--color-primary, #7b1e3a)
+          var(
+            --color-primary,
+            #7b1e3a
+          )
         );
     }
 
@@ -82,12 +117,15 @@ export class ElanAddressCard extends LitElement {
     }
 
     .address-label {
-      overflow: hidden;
       margin: 0;
+      overflow: hidden;
       color:
         var(
           --elan-color-text,
-          var(--color-text, #211a1d)
+          var(
+            --color-text,
+            #211a1d
+          )
         );
       font-size: 1rem;
       font-weight: 700;
@@ -101,7 +139,10 @@ export class ElanAddressCard extends LitElement {
       color:
         var(
           --elan-color-text-muted,
-          var(--color-text-muted, #6f6267)
+          var(
+            --color-text-muted,
+            #6f6267
+          )
         );
       font-size: 0.8rem;
       line-height: 1.4;
@@ -118,12 +159,33 @@ export class ElanAddressCard extends LitElement {
       --md-icon-button-icon-color:
         var(
           --elan-color-text-muted,
-          var(--color-text-muted, #6f6267)
+          var(
+            --color-text-muted,
+            #6f6267
+          )
         );
+
       --md-icon-button-hover-icon-color:
         var(
           --elan-color-primary,
-          var(--color-primary, #7b1e3a)
+          var(
+            --color-primary,
+            #7b1e3a
+          )
+        );
+    }
+
+    .delete-button {
+      --md-icon-button-hover-icon-color:
+        var(
+          --elan-color-error,
+          #ba1a1a
+        );
+
+      --md-icon-button-pressed-icon-color:
+        var(
+          --elan-color-error,
+          #ba1a1a
         );
     }
 
@@ -132,7 +194,10 @@ export class ElanAddressCard extends LitElement {
       color:
         var(
           --elan-color-text,
-          var(--color-text, #211a1d)
+          var(
+            --color-text,
+            #211a1d
+          )
         );
       font-size: 0.9rem;
       font-weight: 600;
@@ -144,7 +209,10 @@ export class ElanAddressCard extends LitElement {
       color:
         var(
           --elan-color-text-muted,
-          var(--color-text-muted, #6f6267)
+          var(
+            --color-text-muted,
+            #6f6267
+          )
         );
       font-size: 0.88rem;
       line-height: 1.65;
@@ -158,30 +226,40 @@ export class ElanAddressCard extends LitElement {
       color:
         var(
           --elan-color-text-muted,
-          var(--color-text-muted, #6f6267)
+          var(
+            --color-text-muted,
+            #6f6267
+          )
         );
       font-size: 0.85rem;
       line-height: 1.4;
     }
 
     .phone md-icon {
-      font-size: 18px;
       color:
         var(
           --elan-color-primary,
-          var(--color-primary, #7b1e3a)
+          var(
+            --color-primary,
+            #7b1e3a
+          )
         );
+      font-size: 18px;
     }
 
     .notes {
       margin: 0;
-      padding: 12px;
       border-radius: 10px;
-      background: rgb(111 98 103 / 7%);
+      background:
+        rgb(111 98 103 / 7%);
+      padding: 12px;
       color:
         var(
           --elan-color-text-muted,
-          var(--color-text-muted, #6f6267)
+          var(
+            --color-text-muted,
+            #6f6267
+          )
         );
       font-size: 0.8rem;
       line-height: 1.5;
@@ -193,17 +271,23 @@ export class ElanAddressCard extends LitElement {
       justify-content: space-between;
       gap: 12px;
       margin-top: auto;
+      border-top: 1px solid
+        rgb(33 26 29 / 7%);
       padding-top: 14px;
-      border-top: 1px solid rgb(33 26 29 / 7%);
     }
 
     md-text-button {
       --md-sys-color-primary:
         var(
           --elan-color-primary,
-          var(--color-primary, #7b1e3a)
+          var(
+            --color-primary,
+            #7b1e3a
+          )
         );
-      --md-sys-shape-corner-full: 10px;
+
+      --md-sys-shape-corner-full:
+        10px;
     }
 
     @media (max-width: 480px) {
@@ -218,71 +302,27 @@ export class ElanAddressCard extends LitElement {
     }
   `;
 
-  private get icon(): string {
-    switch (this.address?.type) {
-      case 'work':
-        return 'business';
-      case 'other':
-        return 'location_on';
-      case 'home':
-      default:
-        return 'home';
-    }
-  }
-
-  private dispatchAddressEvent(
-    eventName:
-      | 'elan:address-edit-requested'
-      | 'elan:address-delete-requested'
-      | 'elan:address-default-requested',
-  ): void {
-    if (!this.address) {
-      return;
-    }
-
-    this.dispatchEvent(
-      new CustomEvent(eventName, {
-        detail: {
-          address: this.address,
-          addressId: this.address.id,
-        },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
-
-  private handleEdit(): void {
-    this.dispatchAddressEvent(
-      'elan:address-edit-requested',
-    );
-  }
-
-  private handleDelete(): void {
-    this.dispatchAddressEvent(
-      'elan:address-delete-requested',
-    );
-  }
-
-  private handleSetDefault(): void {
-    this.dispatchAddressEvent(
-      'elan:address-default-requested',
-    );
-  }
-
   render() {
     if (!this.address) {
-      return html``;
+      return nothing;
     }
 
-    const address = this.address;
+    const address =
+      this.address;
 
     return html`
       <article
-        class=${`address-card${
-          address.isDefault ? ' default' : ''
+        class=${`address-card ${
+          address.isDefault
+            ? 'default'
+            : ''
+        } ${
+          this.busy
+            ? 'busy'
+            : ''
         }`}
         aria-label=${`${address.label} address`}
+        aria-busy=${String(this.busy)}
       >
         <div class="card-header">
           <div class="title-group">
@@ -290,7 +330,9 @@ export class ElanAddressCard extends LitElement {
               class="icon-container"
               aria-hidden="true"
             >
-              <md-icon>${this.icon}</md-icon>
+              <md-icon>
+                ${this.icon}
+              </md-icon>
             </div>
 
             <div class="address-heading">
@@ -299,7 +341,8 @@ export class ElanAddressCard extends LitElement {
               </h3>
 
               <p class="address-type">
-                ${address.type} address
+                ${address.type}
+                address
               </p>
             </div>
           </div>
@@ -310,16 +353,25 @@ export class ElanAddressCard extends LitElement {
           >
             <md-icon-button
               aria-label=${`Edit ${address.label}`}
+              title=${`Edit ${address.label}`}
+              ?disabled=${this.busy}
               @click=${this.handleEdit}
             >
-              <md-icon>edit</md-icon>
+              <md-icon>
+                edit
+              </md-icon>
             </md-icon-button>
 
             <md-icon-button
+              class="delete-button"
               aria-label=${`Delete ${address.label}`}
-              @click=${this.handleDelete}
+              title=${`Delete ${address.label}`}
+              ?disabled=${this.busy}
+              @click=${this.requestDelete}
             >
-              <md-icon>delete</md-icon>
+              <md-icon>
+                delete
+              </md-icon>
             </md-icon-button>
           </div>
         </div>
@@ -331,9 +383,13 @@ export class ElanAddressCard extends LitElement {
 
           <p class="address-lines">
             ${address.street}
+
             ${address.building
-              ? html`<br />${address.building}`
-              : ''}
+              ? html`
+                  <br />
+                  ${address.building}
+                `
+              : nothing}
 
             <br />
 
@@ -341,22 +397,28 @@ export class ElanAddressCard extends LitElement {
             ${address.country}
 
             ${address.postalCode
-              ? html` ${address.postalCode}`
-              : ''}
+              ? html`
+                  ${address.postalCode}
+                `
+              : nothing}
           </p>
         </div>
 
         ${address.phone
           ? html`
               <p class="phone">
-                <md-icon aria-hidden="true">
+                <md-icon
+                  aria-hidden="true"
+                >
                   call
                 </md-icon>
 
-                <span>${address.phone}</span>
+                <span>
+                  ${address.phone}
+                </span>
               </p>
             `
-          : ''}
+          : nothing}
 
         ${address.notes
           ? html`
@@ -364,7 +426,7 @@ export class ElanAddressCard extends LitElement {
                 ${address.notes}
               </p>
             `
-          : ''}
+          : nothing}
 
         <footer class="card-footer">
           ${address.isDefault
@@ -377,6 +439,7 @@ export class ElanAddressCard extends LitElement {
               `
             : html`
                 <md-text-button
+                  ?disabled=${this.busy}
                   @click=${this.handleSetDefault}
                 >
                   Set as default
@@ -384,12 +447,106 @@ export class ElanAddressCard extends LitElement {
               `}
         </footer>
       </article>
+
+      <elan-confirm-dialog
+        .open=${this.deleteDialogOpen}
+        heading="Delete address?"
+        description=${`“${address.label}” will be permanently removed from your saved addresses.`}
+        confirmLabel="Delete address"
+        cancelLabel="Keep address"
+        action="delete-address"
+        tone="danger"
+        .busy=${this.busy}
+        @elan:confirm=${this.confirmDelete}
+        @elan:cancel=${this.cancelDelete}
+      ></elan-confirm-dialog>
     `;
+  }
+
+  private get icon(): string {
+    switch (
+      this.address?.type
+    ) {
+      case 'work':
+        return 'business';
+
+      case 'other':
+        return 'location_on';
+
+      case 'home':
+      default:
+        return 'home';
+    }
+  }
+
+  private dispatchAddressEvent(
+    eventName:
+      | 'elan:address-edit-requested'
+      | 'elan:address-delete-requested'
+      | 'elan:address-default-requested',
+  ): void {
+    if (
+      !this.address ||
+      this.busy
+    ) {
+      return;
+    }
+
+    this.dispatchEvent(
+      new CustomEvent(
+        eventName,
+        {
+          detail: {
+            address:
+              this.address,
+
+            addressId:
+              this.address.id,
+          },
+
+          bubbles: true,
+          composed: true,
+        },
+      ),
+    );
+  }
+
+  private handleEdit(): void {
+    this.dispatchAddressEvent(
+      'elan:address-edit-requested',
+    );
+  }
+
+  private requestDelete(): void {
+    if (this.busy) {
+      return;
+    }
+
+    this.deleteDialogOpen = true;
+  }
+
+  private confirmDelete(): void {
+    this.deleteDialogOpen = false;
+
+    this.dispatchAddressEvent(
+      'elan:address-delete-requested',
+    );
+  }
+
+  private cancelDelete(): void {
+    this.deleteDialogOpen = false;
+  }
+
+  private handleSetDefault(): void {
+    this.dispatchAddressEvent(
+      'elan:address-default-requested',
+    );
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'elan-address-card': ElanAddressCard;
+    'elan-address-card':
+      ElanAddressCard;
   }
 }
