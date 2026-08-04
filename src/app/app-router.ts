@@ -1,18 +1,7 @@
-import {
-  APP_EVENTS,
-} from '../events/event-names';
-
-import type {
-  NavigateDetail,
-} from '../events/event-types';
-
-import type {
-  AppRoute,
-} from './routes';
-
-import {
-  ROUTES,
-} from './routes';
+import { APP_EVENTS } from '../events/event-names';
+import type { NavigateDetail } from '../events/event-types';
+import type { AppRoute } from './routes';
+import { ROUTES } from './routes';
 
 const VALID_ROUTES = new Set<string>(
   Object.values(ROUTES),
@@ -23,15 +12,12 @@ const ACCOUNT_PREFIX = '/account';
 export function resolveRoute(
   pathname: string,
 ): AppRoute {
-  const cleanPath =
-    normalizePath(pathname);
+  const cleanPath = normalizePath(pathname);
 
   const routeWithoutPrefix =
     removeAccountPrefix(cleanPath);
 
-  if (
-    VALID_ROUTES.has(routeWithoutPrefix)
-  ) {
+  if (VALID_ROUTES.has(routeWithoutPrefix)) {
     return routeWithoutPrefix as AppRoute;
   }
 
@@ -57,19 +43,12 @@ export function requestNavigation(
     replace,
   };
 
-  /*
-   * عند الدمج، يستطيع Shell الاستماع لهذا الحدث
-   * واستدعاء preventDefault حتى يمنع Router المحلي
-   * من تغيير history.
-   */
   const shouldNavigateLocally =
     window.dispatchEvent(
       new CustomEvent<NavigateDetail>(
         APP_EVENTS.NAVIGATE,
         {
           detail,
-          bubbles: false,
-          composed: false,
           cancelable: true,
         },
       ),
@@ -79,19 +58,15 @@ export function requestNavigation(
     return;
   }
 
-  const currentPath =
-    normalizePath(
-      window.location.pathname,
-    );
+  const currentPath = normalizePath(
+    window.location.pathname,
+  );
 
-  const nextPath =
-    normalizePath(destinationPath);
+  const nextPath = normalizePath(
+    destinationPath,
+  );
 
   if (currentPath === nextPath) {
-    /*
-     * حتى عند طلب المسار نفسه، نرسل popstate
-     * لتحديث الحالة إذا لزم الأمر.
-     */
     window.dispatchEvent(
       new PopStateEvent('popstate'),
     );
@@ -124,13 +99,8 @@ function resolveDestinationPath(
   const normalizedRequestedPath =
     normalizePath(requestedPath);
 
-  /*
-   * إذا أرسل المكوّن مسارًا يبدأ أصلًا بـ/account
-   * فلا نضيف Prefix مرة ثانية.
-   */
   if (
-    normalizedRequestedPath ===
-      ACCOUNT_PREFIX ||
+    normalizedRequestedPath === ACCOUNT_PREFIX ||
     normalizedRequestedPath.startsWith(
       `${ACCOUNT_PREFIX}/`,
     )
@@ -138,20 +108,11 @@ function resolveDestinationPath(
     return normalizedRequestedPath;
   }
 
-  /*
-   * نحول أي قيمة Route إلى الشكل الداخلي الصحيح.
-   * مثال:
-   * /profile/edit يبقى /profile/edit
-   */
   const routeWithoutPrefix =
     removeAccountPrefix(
       normalizedRequestedPath,
     );
 
-  /*
-   * إذا التطبيق مفتوح تحت /account، نحافظ على
-   * الـprefix أثناء التنقل الداخلي.
-   */
   const currentlyUsesAccountPrefix =
     window.location.pathname ===
       ACCOUNT_PREFIX ||
@@ -189,10 +150,7 @@ function removeAccountPrefix(
 function normalizePath(
   pathname: string,
 ): string {
-  if (
-    !pathname ||
-    pathname === '/'
-  ) {
+  if (!pathname || pathname === '/') {
     return '/';
   }
 
