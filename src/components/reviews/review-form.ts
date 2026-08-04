@@ -8,6 +8,7 @@ import {
 import {
   customElement,
   property,
+  queryAll,
   state,
 } from 'lit/decorators.js';
 
@@ -51,6 +52,9 @@ export class ReviewForm extends LitElement {
   @state()
   private errorMessage = '';
 
+  @queryAll('.star')
+  private starButtons!: NodeListOf<HTMLButtonElement>;
+
   static styles = css`
     :host {
       display: block;
@@ -70,10 +74,11 @@ export class ReviewForm extends LitElement {
           rgb(33 26 29 / 10%)
         );
       border-radius: 16px;
-      background: var(
-        --elan-color-surface,
-        #ffffff
-      );
+      background:
+        var(
+          --elan-color-surface,
+          #ffffff
+        );
       padding: 22px;
     }
 
@@ -99,20 +104,22 @@ export class ReviewForm extends LitElement {
 
     .product-name {
       margin: 0;
-      color: var(
-        --elan-color-text,
-        #211a1d
-      );
+      color:
+        var(
+          --elan-color-text,
+          #211a1d
+        );
       font-size: 1rem;
       line-height: 1.4;
     }
 
     .product-order {
       margin: 5px 0 0;
-      color: var(
-        --elan-color-text-muted,
-        #6f6267
-      );
+      color:
+        var(
+          --elan-color-text-muted,
+          #6f6267
+        );
       font-size: 0.84rem;
     }
 
@@ -123,24 +130,38 @@ export class ReviewForm extends LitElement {
     }
 
     .rating-label {
-      color: var(
-        --elan-color-text,
-        #211a1d
-      );
+      margin: 0;
+      color:
+        var(
+          --elan-color-text,
+          #211a1d
+        );
       font-size: 0.9rem;
       font-weight: 700;
     }
 
+    .rating-instructions {
+      margin: 0;
+      color:
+        var(
+          --elan-color-text-muted,
+          #6f6267
+        );
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
     .stars {
       display: flex;
+      width: fit-content;
       flex-wrap: wrap;
       gap: 6px;
     }
 
     .star {
       display: grid;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       place-items: center;
       border: 0;
       border-radius: 50%;
@@ -158,32 +179,45 @@ export class ReviewForm extends LitElement {
     }
 
     .star:hover {
-      background: rgb(
-        200 162 122 / 12%
-      );
+      background:
+        rgb(
+          200 162 122 /
+          12%
+        );
       color: #c8a27a;
       transform: scale(1.08);
     }
 
     .star.active {
-      color: #c8a27a;
+      color:
+        var(
+          --elan-color-secondary,
+          #c8a27a
+        );
     }
 
     .star:focus-visible {
-      outline: 2px solid
-        var(
-          --elan-color-primary,
-          #7b1e3a
+      outline: 3px solid
+        rgb(
+          123 30 58 /
+          35%
         );
       outline-offset: 2px;
+      background:
+        rgb(
+          123 30 58 /
+          8%
+        );
     }
 
     .rating-value {
       min-height: 20px;
-      color: var(
-        --elan-color-text-muted,
-        #6f6267
-      );
+      margin: 0;
+      color:
+        var(
+          --elan-color-text-muted,
+          #6f6267
+        );
       font-size: 0.82rem;
       line-height: 1.4;
     }
@@ -205,22 +239,26 @@ export class ReviewForm extends LitElement {
           --elan-color-primary,
           #7b1e3a
         );
-
-      --md-outlined-text-field-input-text-font:
-        Roboto,
-        sans-serif;
     }
 
     .error {
+      border: 1px solid
+        rgb(
+          186 26 26 /
+          18%
+        );
       border-radius: 12px;
-      background: rgb(
-        186 26 26 / 9%
-      );
+      background:
+        rgb(
+          186 26 26 /
+          9%
+        );
       padding: 12px 14px;
-      color: var(
-        --elan-color-error,
-        #ba1a1a
-      );
+      color:
+        var(
+          --elan-color-error,
+          #ba1a1a
+        );
       font-size: 0.84rem;
       line-height: 1.5;
     }
@@ -243,10 +281,6 @@ export class ReviewForm extends LitElement {
 
       --md-filled-button-container-shape:
         12px;
-
-      --md-filled-button-label-text-font:
-        Roboto,
-        sans-serif;
     }
 
     .cancel-button {
@@ -255,10 +289,6 @@ export class ReviewForm extends LitElement {
           --elan-color-primary,
           #7b1e3a
         );
-
-      --md-text-button-label-text-font:
-        Roboto,
-        sans-serif;
     }
 
     @media (max-width: 520px) {
@@ -267,8 +297,8 @@ export class ReviewForm extends LitElement {
       }
 
       .star {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         font-size: 34px;
       }
 
@@ -295,7 +325,9 @@ export class ReviewForm extends LitElement {
   protected updated(
     changedProperties: Map<PropertyKey, unknown>,
   ): void {
-    if (changedProperties.has('product')) {
+    if (
+      changedProperties.has('product')
+    ) {
       this.rating = 0;
       this.reviewTitle = '';
       this.comment = '';
@@ -311,6 +343,8 @@ export class ReviewForm extends LitElement {
     return html`
       <form
         class="form"
+        novalidate
+        aria-label=${`Review ${this.product.productName}`}
         @submit=${this.submitReview}
       >
         <div class="product">
@@ -322,9 +356,9 @@ export class ReviewForm extends LitElement {
           />
 
           <div class="product-content">
-            <h3 class="product-name">
+            <h2 class="product-name">
               ${this.product.productName}
-            </h3>
+            </h2>
 
             <p class="product-order">
               Order ${this.product.orderNumber}
@@ -332,26 +366,45 @@ export class ReviewForm extends LitElement {
           </div>
         </div>
 
-        <div class="rating-section">
-          <div class="rating-label">
+        <fieldset
+          class="rating-section"
+          style="
+            margin: 0;
+            border: 0;
+            padding: 0;
+          "
+        >
+          <legend class="rating-label">
             Your rating
-          </div>
+          </legend>
+
+          <p
+            id="rating-instructions"
+            class="rating-instructions"
+          >
+            Use the arrow keys to choose a rating from 1 to 5.
+          </p>
 
           <div
             class="stars"
             role="radiogroup"
             aria-label="Product rating"
+            aria-describedby="rating-instructions rating-value"
+            @keydown=${this.handleRatingKeyDown}
           >
             ${[1, 2, 3, 4, 5].map(
               (value) => html`
                 <button
-                  class="star ${
+                  class=${`star ${
                     value <= this.rating
                       ? 'active'
                       : ''
-                  }"
+                  }`}
                   type="button"
                   role="radio"
+                  tabindex=${
+                    this.getStarTabIndex(value)
+                  }
                   aria-checked=${String(
                     value === this.rating,
                   )}
@@ -366,29 +419,36 @@ export class ReviewForm extends LitElement {
                       : 'stars'
                   }`}
                   @click=${() =>
-                    this.selectRating(value)}
+                    this.selectRating(
+                      value,
+                      true,
+                    )}
                 >
-                  ${value <= this.rating
-                    ? '★'
-                    : '☆'}
+                  <span aria-hidden="true">
+                    ${value <= this.rating
+                      ? '★'
+                      : '☆'}
+                  </span>
                 </button>
               `,
             )}
           </div>
 
-          <div
+          <p
+            id="rating-value"
             class="rating-value"
             aria-live="polite"
           >
             ${this.rating > 0
               ? `${this.rating} out of 5 stars selected`
-              : 'Choose from 1 to 5 stars'}
-          </div>
-        </div>
+              : 'No rating selected'}
+          </p>
+        </fieldset>
 
         <md-outlined-text-field
           class="field"
           label="Review title"
+          required
           maxlength="80"
           supporting-text=${`${this.reviewTitle.length}/80`}
           .value=${this.reviewTitle}
@@ -399,6 +459,7 @@ export class ReviewForm extends LitElement {
           class="field"
           type="textarea"
           label="Your review"
+          required
           rows="5"
           maxlength="500"
           supporting-text=${`${this.comment.length}/500`}
@@ -411,6 +472,7 @@ export class ReviewForm extends LitElement {
               <div
                 class="error"
                 role="alert"
+                aria-live="assertive"
               >
                 ${this.errorMessage}
               </div>
@@ -433,7 +495,7 @@ export class ReviewForm extends LitElement {
             ?disabled=${this.submitting}
           >
             ${this.submitting
-              ? 'Publishing...'
+              ? 'Publishing review...'
               : 'Publish review'}
           </md-filled-button>
         </div>
@@ -441,11 +503,113 @@ export class ReviewForm extends LitElement {
     `;
   }
 
+  private getStarTabIndex(
+    value: number,
+  ): number {
+    if (this.rating === 0) {
+      return value === 1
+        ? 0
+        : -1;
+    }
+
+    return value === this.rating
+      ? 0
+      : -1;
+  }
+
   private selectRating(
     value: number,
+    focusSelectedStar = false,
   ): void {
-    this.rating = value;
+    this.rating =
+      Math.min(
+        5,
+        Math.max(1, value),
+      );
+
     this.errorMessage = '';
+
+    if (focusSelectedStar) {
+      this.focusStar(
+        this.rating,
+      );
+    }
+  }
+
+  private handleRatingKeyDown(
+    event: KeyboardEvent,
+  ): void {
+    const currentRating =
+      this.rating > 0
+        ? this.rating
+        : 1;
+
+    let nextRating =
+      currentRating;
+
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        nextRating =
+          currentRating === 5
+            ? 1
+            : currentRating + 1;
+        break;
+
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        nextRating =
+          currentRating === 1
+            ? 5
+            : currentRating - 1;
+        break;
+
+      case 'Home':
+        nextRating = 1;
+        break;
+
+      case 'End':
+        nextRating = 5;
+        break;
+
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+
+        if (this.rating === 0) {
+          this.selectRating(
+            1,
+            true,
+          );
+        }
+
+        return;
+
+      default:
+        return;
+    }
+
+    event.preventDefault();
+
+    this.selectRating(
+      nextRating,
+      true,
+    );
+  }
+
+  private focusStar(
+    value: number,
+  ): void {
+    this.updateComplete.then(
+      () => {
+        const star =
+          this.starButtons[
+            value - 1
+          ];
+
+        star?.focus();
+      },
+    );
   }
 
   private handleTitleInput(
@@ -460,6 +624,8 @@ export class ReviewForm extends LitElement {
     ) {
       this.reviewTitle =
         String(field.value);
+
+      this.errorMessage = '';
     }
   }
 
@@ -475,6 +641,8 @@ export class ReviewForm extends LitElement {
     ) {
       this.comment =
         String(field.value);
+
+      this.errorMessage = '';
     }
   }
 
@@ -500,6 +668,7 @@ export class ReviewForm extends LitElement {
       this.errorMessage =
         'Choose a rating from 1 to 5 stars.';
 
+      this.focusStar(1);
       return;
     }
 
@@ -508,6 +677,10 @@ export class ReviewForm extends LitElement {
     ) {
       this.errorMessage =
         'Review title must contain at least 3 characters.';
+
+      this.focusTextField(
+        0,
+      );
 
       return;
     }
@@ -518,6 +691,10 @@ export class ReviewForm extends LitElement {
       this.errorMessage =
         'Review title cannot exceed 80 characters.';
 
+      this.focusTextField(
+        0,
+      );
+
       return;
     }
 
@@ -527,6 +704,10 @@ export class ReviewForm extends LitElement {
       this.errorMessage =
         'Review comment must contain at least 10 characters.';
 
+      this.focusTextField(
+        1,
+      );
+
       return;
     }
 
@@ -535,6 +716,10 @@ export class ReviewForm extends LitElement {
     ) {
       this.errorMessage =
         'Review comment cannot exceed 500 characters.';
+
+      this.focusTextField(
+        1,
+      );
 
       return;
     }
@@ -580,6 +765,18 @@ export class ReviewForm extends LitElement {
     );
   }
 
+  private focusTextField(
+    index: number,
+  ): void {
+    const fields =
+      this.renderRoot
+        .querySelectorAll<HTMLElement>(
+          'md-outlined-text-field',
+        );
+
+    fields[index]?.focus();
+  }
+
   private cancel(): void {
     this.dispatchEvent(
       new CustomEvent(
@@ -616,6 +813,7 @@ export class ReviewForm extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'review-form': ReviewForm;
+    'review-form':
+      ReviewForm;
   }
 }
