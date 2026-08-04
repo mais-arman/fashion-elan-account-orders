@@ -36,7 +36,7 @@ const DEFAULT_ITEMS: AccountNavigationItem[] = [
     label: 'Orders',
     icon: 'shopping_bag',
     path: '/orders',
-    exact: true,
+    exact: false,
   },
   {
     label: 'Wishlist',
@@ -276,12 +276,6 @@ export class ElanAccountNavigation extends LitElement {
       event.shiftKey ||
       event.altKey;
 
-    /*
-     * نسمح بسلوك المتصفح الطبيعي عند:
-     * Ctrl + Click
-     * Shift + Click
-     * Middle Click
-     */
     if (
       hasModifier ||
       event.button !== 0

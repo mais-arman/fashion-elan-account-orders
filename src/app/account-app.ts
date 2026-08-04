@@ -11,18 +11,23 @@ import {
 
 import '../pages/edit-profile-page';
 import '../pages/login-page';
+import '../pages/order-details-page';
 import '../pages/orders-page';
 import '../pages/profile-page';
 import '../pages/register-page';
 
-import { APP_EVENTS } from '../events/event-names';
+import {
+  APP_EVENTS,
+} from '../events/event-names';
 
 import type {
   NavigateDetail,
   UserLoggedInDetail,
 } from '../events/event-types';
 
-import type { User } from '../models/user.model';
+import type {
+  User,
+} from '../models/user.model';
 
 import {
   authService,
@@ -47,11 +52,14 @@ import {
 export class ElanAccountApp extends LitElement {
   @state()
   private currentRoute: AppRoute =
-    resolveRoute(window.location.pathname);
+    resolveRoute(
+      window.location.pathname,
+    );
 
   @state()
-  private currentUser: User | null =
-    authService.getCurrentUser();
+  private currentUser:
+    User | null =
+      authService.getCurrentUser();
 
   static styles = [
     ...globalStyles,
@@ -64,7 +72,8 @@ export class ElanAccountApp extends LitElement {
       .placeholder-page {
         display: grid;
         min-height: 100vh;
-        padding: var(--elan-space-3);
+        padding:
+          var(--elan-space-3);
         place-items: center;
         background:
           var(--elan-color-background);
@@ -73,7 +82,8 @@ export class ElanAccountApp extends LitElement {
 
       .placeholder-card {
         width: min(100%, 560px);
-        padding: var(--elan-space-4);
+        padding:
+          var(--elan-space-4);
         border: 1px solid
           var(--elan-color-divider);
         border-radius:
@@ -87,15 +97,21 @@ export class ElanAccountApp extends LitElement {
 
       .placeholder-card h1 {
         margin: 0;
-        color: var(--elan-color-text);
+        color:
+          var(--elan-color-text);
         font-size: 1.75rem;
         line-height: 1.25;
       }
 
       .placeholder-card p {
-        margin: var(--elan-space-2) 0 0;
+        margin:
+          var(--elan-space-2)
+          0
+          0;
         color:
-          var(--elan-color-text-muted);
+          var(
+            --elan-color-text-muted
+          );
         line-height: 1.6;
       }
     `,
@@ -165,7 +181,8 @@ export class ElanAccountApp extends LitElement {
     switch (this.currentRoute) {
       case ROUTES.LOGIN:
         return html`
-          <elan-login-page></elan-login-page>
+          <elan-login-page>
+          </elan-login-page>
         `;
 
       case ROUTES.REGISTER:
@@ -192,6 +209,12 @@ export class ElanAccountApp extends LitElement {
           </elan-orders-page>
         `;
 
+      case ROUTES.ORDER_DETAILS:
+        return html`
+          <elan-order-details-page>
+          </elan-order-details-page>
+        `;
+
       case ROUTES.WISHLIST:
         return this.renderComingSoon(
           'Wishlist',
@@ -206,7 +229,8 @@ export class ElanAccountApp extends LitElement {
 
       default:
         return html`
-          <elan-login-page></elan-login-page>
+          <elan-login-page>
+          </elan-login-page>
         `;
     }
   }
@@ -225,22 +249,26 @@ export class ElanAccountApp extends LitElement {
     `;
   }
 
-  private handleLocationChange = (): void => {
-    this.currentRoute = resolveRoute(
-      window.location.pathname,
-    );
+  private handleLocationChange =
+    (): void => {
+      this.currentRoute =
+        resolveRoute(
+          window.location.pathname,
+        );
 
-    this.currentUser =
-      authService.getCurrentUser();
+      this.currentUser =
+        authService.getCurrentUser();
 
-    this.applyRouteGuard();
-  };
+      this.applyRouteGuard();
+    };
 
   private handleNavigationRequest = (
     event: Event,
   ): void => {
     const customEvent =
-      event as CustomEvent<NavigateDetail>;
+      event as CustomEvent<
+        NavigateDetail
+      >;
 
     const requestedPath =
       customEvent.detail?.path;
@@ -253,7 +281,8 @@ export class ElanAccountApp extends LitElement {
 
     requestNavigation(
       requestedPath,
-      customEvent.detail.replace ?? false,
+      customEvent.detail.replace ??
+        false,
     );
   };
 
@@ -261,7 +290,9 @@ export class ElanAccountApp extends LitElement {
     event: Event,
   ): void => {
     const customEvent =
-      event as CustomEvent<UserLoggedInDetail>;
+      event as CustomEvent<
+        UserLoggedInDetail
+      >;
 
     this.currentUser =
       customEvent.detail.user;
@@ -269,23 +300,29 @@ export class ElanAccountApp extends LitElement {
     this.applyRouteGuard();
   };
 
-  private handleUserLoggedOut = (): void => {
-    this.currentUser = null;
+  private handleUserLoggedOut =
+    (): void => {
+      this.currentUser = null;
 
-    if (this.currentRoute !== ROUTES.LOGIN) {
-      requestNavigation(
-        ROUTES.LOGIN,
-        true,
-      );
-    }
-  };
+      if (
+        this.currentRoute !==
+        ROUTES.LOGIN
+      ) {
+        requestNavigation(
+          ROUTES.LOGIN,
+          true,
+        );
+      }
+    };
 
   private applyRouteGuard(): void {
     const isAuthenticated =
       this.currentUser !== null;
 
     if (
-      isProtectedRoute(this.currentRoute) &&
+      isProtectedRoute(
+        this.currentRoute,
+      ) &&
       !isAuthenticated
     ) {
       requestNavigation(
@@ -299,8 +336,10 @@ export class ElanAccountApp extends LitElement {
     if (
       isAuthenticated &&
       (
-        this.currentRoute === ROUTES.LOGIN ||
-        this.currentRoute === ROUTES.REGISTER
+        this.currentRoute ===
+          ROUTES.LOGIN ||
+        this.currentRoute ===
+          ROUTES.REGISTER
       )
     ) {
       requestNavigation(
@@ -313,6 +352,7 @@ export class ElanAccountApp extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'elan-account-app': ElanAccountApp;
+    'elan-account-app':
+      ElanAccountApp;
   }
 }

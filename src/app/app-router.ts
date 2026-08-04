@@ -1,24 +1,54 @@
-import { APP_EVENTS } from '../events/event-names';
-import type { NavigateDetail } from '../events/event-types';
-import type { AppRoute } from './routes';
-import { ROUTES } from './routes';
+import {
+  APP_EVENTS,
+} from '../events/event-names';
 
-const VALID_ROUTES = new Set<string>(
-  Object.values(ROUTES),
-);
+import type {
+  NavigateDetail,
+} from '../events/event-types';
+
+import type {
+  AppRoute,
+} from './routes';
+
+import {
+  ROUTES,
+} from './routes';
+
+const STATIC_ROUTES = new Set<string>([
+  ROUTES.LOGIN,
+  ROUTES.REGISTER,
+  ROUTES.PROFILE,
+  ROUTES.EDIT_PROFILE,
+  ROUTES.ORDERS,
+  ROUTES.WISHLIST,
+  ROUTES.REVIEWS,
+]);
 
 const ACCOUNT_PREFIX = '/account';
 
 export function resolveRoute(
   pathname: string,
 ): AppRoute {
-  const cleanPath = normalizePath(pathname);
+  const cleanPath =
+    normalizePath(pathname);
 
   const routeWithoutPrefix =
     removeAccountPrefix(cleanPath);
 
-  if (VALID_ROUTES.has(routeWithoutPrefix)) {
+  if (
+    STATIC_ROUTES.has(
+      routeWithoutPrefix,
+    )
+  ) {
     return routeWithoutPrefix as AppRoute;
+  }
+
+  if (
+    isOrderDetailsPath(
+      routeWithoutPrefix,
+    )
+  ) {
+    return ROUTES.ORDER_DETAILS;
   }
 
   if (
@@ -36,7 +66,9 @@ export function requestNavigation(
   replace = false,
 ): void {
   const destinationPath =
-    resolveDestinationPath(requestedPath);
+    resolveDestinationPath(
+      requestedPath,
+    );
 
   const detail: NavigateDetail = {
     path: destinationPath,
@@ -58,13 +90,13 @@ export function requestNavigation(
     return;
   }
 
-  const currentPath = normalizePath(
-    window.location.pathname,
-  );
+  const currentPath =
+    normalizePath(
+      window.location.pathname,
+    );
 
-  const nextPath = normalizePath(
-    destinationPath,
-  );
+  const nextPath =
+    normalizePath(destinationPath);
 
   if (currentPath === nextPath) {
     window.dispatchEvent(
@@ -93,6 +125,59 @@ export function requestNavigation(
   );
 }
 
+export function getOrderIdFromPath(
+  pathname: string,
+): string | null {
+  const cleanPath =
+    normalizePath(pathname);
+
+  const routeWithoutPrefix =
+    removeAccountPrefix(cleanPath);
+
+  if (
+    !isOrderDetailsPath(
+      routeWithoutPrefix,
+    )
+  ) {
+    return null;
+  }
+
+  const orderId =
+    routeWithoutPrefix.slice(
+      '/orders/'.length,
+    );
+
+  if (!orderId) {
+    return null;
+  }
+
+  try {
+    return decodeURIComponent(orderId);
+  } catch (error: unknown) {
+    return orderId;
+  }
+}
+
+function isOrderDetailsPath(
+  pathname: string,
+): boolean {
+  if (
+    !pathname.startsWith('/orders/')
+  ) {
+    return false;
+  }
+
+  const orderId =
+    pathname.slice(
+      '/orders/'.length,
+    );
+
+  return (
+    orderId.length > 0 &&
+    !orderId.includes('/')
+  );
+}
+
 function resolveDestinationPath(
   requestedPath: string,
 ): string {
@@ -100,7 +185,8 @@ function resolveDestinationPath(
     normalizePath(requestedPath);
 
   if (
-    normalizedRequestedPath === ACCOUNT_PREFIX ||
+    normalizedRequestedPath ===
+      ACCOUNT_PREFIX ||
     normalizedRequestedPath.startsWith(
       `${ACCOUNT_PREFIX}/`,
     )
@@ -150,12 +236,16 @@ function removeAccountPrefix(
 function normalizePath(
   pathname: string,
 ): string {
-  if (!pathname || pathname === '/') {
+  if (
+    !pathname ||
+    pathname === '/'
+  ) {
     return '/';
   }
 
   const withoutQuery =
-    pathname.split('?')[0] ?? pathname;
+    pathname.split('?')[0] ??
+    pathname;
 
   const withoutHash =
     withoutQuery.split('#')[0] ??

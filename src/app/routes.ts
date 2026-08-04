@@ -4,6 +4,7 @@ export const ROUTES = {
   PROFILE: '/profile',
   EDIT_PROFILE: '/profile/edit',
   ORDERS: '/orders',
+  ORDER_DETAILS: '/orders/:orderId',
   WISHLIST: '/wishlist',
   REVIEWS: '/reviews',
 } as const;
@@ -22,6 +23,7 @@ export const PROTECTED_ROUTES:
     ROUTES.PROFILE,
     ROUTES.EDIT_PROFILE,
     ROUTES.ORDERS,
+    ROUTES.ORDER_DETAILS,
     ROUTES.WISHLIST,
     ROUTES.REVIEWS,
   ];
