@@ -8,11 +8,14 @@ import {
 import {
   customElement,
   property,
+  state,
 } from 'lit/decorators.js';
 
 import type {
   Review,
 } from '../../models/review.model';
+
+import '../shared/elan-confirm-dialog';
 
 export interface ReviewRemoveRequestedDetail {
   review: Review;
@@ -24,6 +27,12 @@ export class ReviewCard extends LitElement {
     attribute: false,
   })
   review: Review | null = null;
+
+  @property({ type: Boolean })
+  busy = false;
+
+  @state()
+  private deleteDialogOpen = false;
 
   static styles = css`
     :host {
@@ -61,6 +70,11 @@ export class ReviewCard extends LitElement {
         rgb(33 26 29 / 4%);
     }
 
+    .card.busy {
+      pointer-events: none;
+      opacity: 0.68;
+    }
+
     .image-container {
       width: 112px;
       height: 138px;
@@ -82,13 +96,6 @@ export class ReviewCard extends LitElement {
 
     .content {
       min-width: 0;
-    }
-
-    .product-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
     }
 
     .product-name {
@@ -152,6 +159,7 @@ export class ReviewCard extends LitElement {
 
     .review-title {
       margin: 14px 0 0;
+      overflow-wrap: anywhere;
       color:
         var(
           --elan-color-text,
@@ -160,11 +168,11 @@ export class ReviewCard extends LitElement {
       font-size: 0.98rem;
       font-weight: 700;
       line-height: 1.5;
-      overflow-wrap: anywhere;
     }
 
     .review-comment {
       margin: 8px 0 0;
+      overflow-wrap: anywhere;
       color:
         var(
           --elan-color-text-muted,
@@ -172,7 +180,6 @@ export class ReviewCard extends LitElement {
         );
       font-size: 0.9rem;
       line-height: 1.7;
-      overflow-wrap: anywhere;
       white-space: pre-wrap;
     }
 
@@ -192,18 +199,15 @@ export class ReviewCard extends LitElement {
           #6f6267
         );
       font-size: 0.78rem;
-      line-height: 1.5;
     }
 
     .published-badge {
       display: inline-flex;
-      align-items: center;
       min-height: 26px;
+      align-items: center;
       border-radius: 999px;
       background:
-        rgb(
-          42 112 72 / 9%
-        );
+        rgb(42 112 72 / 9%);
       padding: 4px 10px;
       color: #25643e;
       font-size: 0.72rem;
@@ -225,17 +229,11 @@ export class ReviewCard extends LitElement {
           #ba1a1a
         );
       cursor: pointer;
-      transition:
-        background-color 160ms ease,
-        transform 160ms ease;
     }
 
     .delete-button:hover {
       background:
-        rgb(
-          186 26 26 / 9%
-        );
-      transform: scale(1.04);
+        rgb(186 26 26 / 9%);
     }
 
     .delete-button:focus-visible {
@@ -248,7 +246,6 @@ export class ReviewCard extends LitElement {
     }
 
     .delete-icon {
-      display: block;
       width: 22px;
       height: 22px;
       fill: currentColor;
@@ -273,9 +270,7 @@ export class ReviewCard extends LitElement {
         top: 12px;
         right: 12px;
         background:
-          rgb(
-            255 255 255 / 92%
-          );
+          rgb(255 255 255 / 92%);
         box-shadow:
           0 2px 8px
           rgb(33 26 29 / 10%);
@@ -299,33 +294,6 @@ export class ReviewCard extends LitElement {
         width: 72px;
         height: 92px;
       }
-
-      .product-name {
-        font-size: 0.95rem;
-      }
-
-      .star {
-        font-size: 21px;
-      }
-
-      .review-title,
-      .review-comment,
-      .review-footer {
-        grid-column: 1 / -1;
-      }
-    }
-
-    @media (
-      prefers-reduced-motion:
-        reduce
-    ) {
-      .delete-button {
-        transition: none;
-      }
-
-      .delete-button:hover {
-        transform: none;
-      }
     }
   `;
 
@@ -335,7 +303,14 @@ export class ReviewCard extends LitElement {
     }
 
     return html`
-      <article class="card">
+      <article
+        class=${`card ${
+          this.busy
+            ? 'busy'
+            : ''
+        }`}
+        aria-busy=${String(this.busy)}
+      >
         <div class="image-container">
           <img
             class="image"
@@ -347,17 +322,14 @@ export class ReviewCard extends LitElement {
         </div>
 
         <div class="content">
-          <div class="product-header">
-            <div>
-              <h3 class="product-name">
-                ${this.review.productName}
-              </h3>
+          <h3 class="product-name">
+            ${this.review.productName}
+          </h3>
 
-              <p class="order-number">
-                Order ${this.review.orderNumber}
-              </p>
-            </div>
-          </div>
+          <p class="order-number">
+            Order
+            ${this.review.orderNumber}
+          </p>
 
           <div
             class="rating"
@@ -366,14 +338,16 @@ export class ReviewCard extends LitElement {
             ${[1, 2, 3, 4, 5].map(
               (value) => html`
                 <span
-                  class="star ${
-                    value <= this.review!.rating
+                  class=${`star ${
+                    value <=
+                    this.review!.rating
                       ? 'filled'
                       : ''
-                  }"
+                  }`}
                   aria-hidden="true"
                 >
-                  ${value <= this.review!.rating
+                  ${value <=
+                  this.review!.rating
                     ? '★'
                     : '☆'}
                 </span>
@@ -410,6 +384,7 @@ export class ReviewCard extends LitElement {
         <button
           class="delete-button"
           type="button"
+          ?disabled=${this.busy}
           aria-label=${`Delete review for ${this.review.productName}`}
           title="Delete review"
           @click=${this.requestRemoval}
@@ -425,20 +400,47 @@ export class ReviewCard extends LitElement {
           </svg>
         </button>
       </article>
+
+      <elan-confirm-dialog
+        .open=${this.deleteDialogOpen}
+        heading="Delete this review?"
+        description=${`Your review for “${this.review.productName}” will be permanently deleted.`}
+        confirmLabel="Delete review"
+        cancelLabel="Keep review"
+        action="delete-review"
+        tone="danger"
+        .busy=${this.busy}
+        @elan:confirm=${this.confirmRemoval}
+        @elan:cancel=${this.cancelRemoval}
+      ></elan-confirm-dialog>
     `;
   }
 
   private requestRemoval(): void {
+    if (
+      !this.review ||
+      this.busy
+    ) {
+      return;
+    }
+
+    this.deleteDialogOpen = true;
+  }
+
+  private confirmRemoval(): void {
     if (!this.review) {
       return;
     }
+
+    this.deleteDialogOpen = false;
 
     this.dispatchEvent(
       new CustomEvent<ReviewRemoveRequestedDetail>(
         'review-remove-requested',
         {
           detail: {
-            review: this.review,
+            review:
+              this.review,
           },
 
           bubbles: true,
@@ -446,6 +448,10 @@ export class ReviewCard extends LitElement {
         },
       ),
     );
+  }
+
+  private cancelRemoval(): void {
+    this.deleteDialogOpen = false;
   }
 
   private formatDate(
@@ -498,6 +504,7 @@ export class ReviewCard extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'review-card': ReviewCard;
+    'review-card':
+      ReviewCard;
   }
 }
