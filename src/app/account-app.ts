@@ -11,21 +11,18 @@ import {
 
 import '../pages/edit-profile-page';
 import '../pages/login-page';
+import '../pages/orders-page';
 import '../pages/profile-page';
 import '../pages/register-page';
 
-import {
-  APP_EVENTS,
-} from '../events/event-names';
+import { APP_EVENTS } from '../events/event-names';
 
 import type {
   NavigateDetail,
   UserLoggedInDetail,
 } from '../events/event-types';
 
-import type {
-  User,
-} from '../models/user.model';
+import type { User } from '../models/user.model';
 
 import {
   authService,
@@ -90,8 +87,7 @@ export class ElanAccountApp extends LitElement {
 
       .placeholder-card h1 {
         margin: 0;
-        color:
-          var(--elan-color-text);
+        color: var(--elan-color-text);
         font-size: 1.75rem;
         line-height: 1.25;
       }
@@ -128,11 +124,6 @@ export class ElanAccountApp extends LitElement {
       this.handleUserLoggedOut,
     );
 
-    /*
-     * أحداث التنقل الصادرة من العناصر الموجودة داخل
-     * Shadow DOM تصل إلى elan-account-app لأن الحدث
-     * يستخدم bubbles: true وcomposed: true.
-     */
     this.addEventListener(
       APP_EVENTS.NAVIGATE,
       this.handleNavigationRequest as EventListener,
@@ -196,10 +187,10 @@ export class ElanAccountApp extends LitElement {
         `;
 
       case ROUTES.ORDERS:
-        return this.renderComingSoon(
-          'Order history',
-          'Order history will be implemented in Phase 6.',
-        );
+        return html`
+          <elan-orders-page>
+          </elan-orders-page>
+        `;
 
       case ROUTES.WISHLIST:
         return this.renderComingSoon(
@@ -239,10 +230,6 @@ export class ElanAccountApp extends LitElement {
       window.location.pathname,
     );
 
-    /*
-     * نقرأ المستخدم من الخدمة مرة أخرى، لأن حالة
-     * الجلسة قد تكون تغيرت قبل حدوث popstate.
-     */
     this.currentUser =
       authService.getCurrentUser();
 
@@ -255,19 +242,14 @@ export class ElanAccountApp extends LitElement {
     const customEvent =
       event as CustomEvent<NavigateDetail>;
 
-    /*
-     * نوقف وصول الحدث الأصلي إلى window؛ لأن
-     * requestNavigation سيرسل حدثًا جديدًا إلى window
-     * حتى يستطيع Shell اعتراضه عند الدمج.
-     */
-    customEvent.stopPropagation();
-
     const requestedPath =
       customEvent.detail?.path;
 
     if (!requestedPath) {
       return;
     }
+
+    customEvent.stopPropagation();
 
     requestNavigation(
       requestedPath,

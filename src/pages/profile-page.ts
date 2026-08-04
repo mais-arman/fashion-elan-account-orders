@@ -26,18 +26,27 @@ import type {
 } from '../models/profile.model';
 
 import {
+  authService,
+} from '../services/auth.service';
+
+import {
+  OrderError,
+  orderService,
+} from '../services/order.service';
+
+import {
   ProfileError,
   profileService,
 } from '../services/profile.service';
 
-import {
-  authService,
-} from '../services/auth.service';
-
 @customElement('elan-profile-page')
 export class ElanProfilePage extends LitElement {
   @state()
-  private profile: CustomerProfile | null = null;
+  private profile: CustomerProfile | null =
+    null;
+
+  @state()
+  private orderCount = 0;
 
   @state()
   private profileError = '';
@@ -90,7 +99,8 @@ export class ElanProfilePage extends LitElement {
           --elan-color-text,
           var(--color-text, #211a1d)
         );
-      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-size:
+        clamp(1.4rem, 3vw, 2rem);
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.02em;
@@ -141,7 +151,8 @@ export class ElanProfilePage extends LitElement {
     .error-message {
       padding: 16px;
       border-radius: 12px;
-      background: rgb(186 26 26 / 9%);
+      background:
+        rgb(186 26 26 / 9%);
       color:
         var(
           --elan-color-error,
@@ -172,7 +183,8 @@ export class ElanProfilePage extends LitElement {
       height: 48px;
       place-items: center;
       border-radius: 14px;
-      background: rgb(123 30 58 / 9%);
+      background:
+        rgb(123 30 58 / 9%);
       color:
         var(
           --elan-color-primary,
@@ -222,9 +234,11 @@ export class ElanProfilePage extends LitElement {
     .detail-item {
       min-width: 0;
       padding: 16px;
-      border: 1px solid rgb(33 26 29 / 8%);
+      border: 1px solid
+        rgb(33 26 29 / 8%);
       border-radius: 12px;
-      background: rgb(255 249 246 / 55%);
+      background:
+        rgb(255 249 246 / 55%);
     }
 
     .detail-label {
@@ -269,7 +283,8 @@ export class ElanProfilePage extends LitElement {
       width: 100%;
       min-height: 112px;
       padding: 16px;
-      border: 1px solid rgb(33 26 29 / 9%);
+      border: 1px solid
+        rgb(33 26 29 / 9%);
       border-radius: 14px;
       background: transparent;
       color: inherit;
@@ -283,12 +298,15 @@ export class ElanProfilePage extends LitElement {
     }
 
     .quick-action:hover {
-      border-color: rgb(123 30 58 / 30%);
-      background: rgb(123 30 58 / 5%);
+      border-color:
+        rgb(123 30 58 / 30%);
+      background:
+        rgb(123 30 58 / 5%);
     }
 
     .quick-action:focus-visible {
-      outline: 3px solid rgb(123 30 58 / 22%);
+      outline: 3px solid
+        rgb(123 30 58 / 22%);
       outline-offset: 2px;
     }
 
@@ -351,7 +369,8 @@ export class ElanProfilePage extends LitElement {
       .dashboard-grid,
       .details-grid,
       .quick-actions {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns:
+          minmax(0, 1fr);
       }
     }
 
@@ -370,7 +389,9 @@ export class ElanProfilePage extends LitElement {
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @media (
+      prefers-reduced-motion: reduce
+    ) {
       .quick-action {
         transition: none;
       }
@@ -379,23 +400,41 @@ export class ElanProfilePage extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-
     this.loadProfile();
   }
 
   private loadProfile(): void {
     try {
-      this.profile =
+      const loadedProfile =
         profileService.getProfile();
 
+      const loadedOrders =
+        orderService.getOrders();
+
+      this.profile = loadedProfile;
+      this.orderCount =
+        loadedOrders.length;
       this.profileError = '';
     } catch (error: unknown) {
       this.profile = null;
+      this.orderCount = 0;
+
+      if (error instanceof ProfileError) {
+        this.profileError =
+          error.message;
+
+        return;
+      }
+
+      if (error instanceof OrderError) {
+        this.profileError =
+          error.message;
+
+        return;
+      }
 
       this.profileError =
-        error instanceof ProfileError
-          ? error.message
-          : 'Unable to load your profile.';
+        'Unable to load your account information.';
     }
   }
 
@@ -408,7 +447,10 @@ export class ElanProfilePage extends LitElement {
       this.profile.firstName,
       this.profile.lastName,
     ]
-      .filter((value) => Boolean(value.trim()))
+      .filter(
+        (value) =>
+          Boolean(value.trim()),
+      )
       .join(' ')
       .trim();
 
@@ -430,7 +472,9 @@ export class ElanProfilePage extends LitElement {
   }
 
   private get displayDateOfBirth(): string {
-    if (!this.profile?.dateOfBirth.trim()) {
+    if (
+      !this.profile?.dateOfBirth.trim()
+    ) {
       return 'Not added yet';
     }
 
@@ -442,15 +486,21 @@ export class ElanProfilePage extends LitElement {
       return this.profile.dateOfBirth;
     }
 
-    return new Intl.DateTimeFormat('en', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }).format(date);
+    return new Intl.DateTimeFormat(
+      'en-US',
+      {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      },
+    ).format(date);
   }
 
   private get avatarUrl(): string {
-    return this.profile?.avatarUrl.trim() || '';
+    return (
+      this.profile?.avatarUrl.trim() ||
+      ''
+    );
   }
 
   private get currentPath(): string {
@@ -458,42 +508,45 @@ export class ElanProfilePage extends LitElement {
   }
 
   private get accountBasePath(): string {
-    return this.currentPath.startsWith('/account')
+    return this.currentPath.startsWith(
+      '/account',
+    )
       ? '/account'
       : '';
   }
 
   private navigate(path: string): void {
     this.dispatchEvent(
-      new CustomEvent('elan:navigate', {
-        detail: {
-          path: `${this.accountBasePath}${path}`,
+      new CustomEvent(
+        'elan:navigate',
+        {
+          detail: {
+            path:
+              `${this.accountBasePath}${path}`,
+            replace: false,
+          },
+          bubbles: true,
+          composed: true,
+          cancelable: true,
         },
-        bubbles: true,
-        composed: true,
-      }),
+      ),
     );
   }
 
   private handleLogout(): void {
-    const service = authService as unknown as {
-      logout?: () => void | Promise<void>;
-    };
-
     try {
-      const result = service.logout?.();
+      const result =
+        authService.logout();
 
-      if (
-        result &&
-        typeof (
-          result as Promise<void>
-        ).then === 'function'
-      ) {
-        void (
-          result as Promise<void>
-        ).then(() => {
-          this.dispatchLogoutEvents();
-        });
+      if (result instanceof Promise) {
+        void result
+          .then(() => {
+            this.dispatchLogoutEvents();
+          })
+          .catch(() => {
+            this.profileError =
+              'Unable to sign out. Please try again.';
+          });
 
         return;
       }
@@ -577,7 +630,9 @@ export class ElanProfilePage extends LitElement {
                 <div class="hero-actions">
                   <md-filled-button
                     @click=${() =>
-                      this.navigate('/profile/edit')}
+                      this.navigate(
+                        '/profile/edit',
+                      )}
                   >
                     <md-icon slot="icon">
                       edit
@@ -616,7 +671,7 @@ export class ElanProfilePage extends LitElement {
 
                   <div class="summary-content">
                     <p class="summary-value">
-                      0
+                      ${this.orderCount}
                     </p>
 
                     <p class="summary-label">
@@ -669,7 +724,8 @@ export class ElanProfilePage extends LitElement {
                   <div class="summary-content">
                     <p class="summary-value">
                       ${
-                        this.profile?.addresses
+                        this.profile
+                          ?.addresses
                           .length ?? 0
                       }
                     </p>
@@ -695,7 +751,9 @@ export class ElanProfilePage extends LitElement {
                 <md-outlined-button
                   slot="actions"
                   @click=${() =>
-                    this.navigate('/profile/edit')}
+                    this.navigate(
+                      '/profile/edit',
+                    )}
                 >
                   Edit details
                 </md-outlined-button>
@@ -744,11 +802,11 @@ export class ElanProfilePage extends LitElement {
 
                 <div class="detail-item">
                   <p class="detail-label">
-                    Account status
+                    Total orders
                   </p>
 
                   <p class="detail-value">
-                    Active
+                    ${this.orderCount}
                   </p>
                 </div>
 
@@ -759,7 +817,8 @@ export class ElanProfilePage extends LitElement {
 
                   <p class="detail-value">
                     ${
-                      this.profile?.addresses
+                      this.profile
+                        ?.addresses
                         .length ?? 0
                     }
                   </p>
@@ -867,6 +926,7 @@ export class ElanProfilePage extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'elan-profile-page': ElanProfilePage;
+    'elan-profile-page':
+      ElanProfilePage;
   }
 }
