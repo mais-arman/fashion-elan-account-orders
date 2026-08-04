@@ -1,173 +1,219 @@
-import { LitElement, css, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import {
+  LitElement,
+  css,
+  html,
+} from 'lit';
 
-import '../shared/elan-avatar';
-import '../shared/elan-surface-card';
+import {
+  customElement,
+  property,
+} from 'lit/decorators.js';
+
 import './account-navigation';
+import '../shared/elan-avatar';
+import '../shared/elan-skip-link';
 
 @customElement('elan-account-layout')
 export class ElanAccountLayout extends LitElement {
-  @property({ type: String })
-  currentPath = '/account/profile';
+  @property({
+    type: String,
+  })
+  currentPath = '/profile';
 
-  @property({ type: String })
-  basePath = '/account';
+  @property({
+    type: String,
+  })
+  basePath = '';
 
-  @property({ type: String })
-  userName = '';
+  @property({
+    type: String,
+  })
+  userName =
+    'ELAN Customer';
 
-  @property({ type: String })
+  @property({
+    type: String,
+  })
   userEmail = '';
 
-  @property({ type: String })
+  @property({
+    type: String,
+  })
   avatarUrl = '';
 
   static styles = css`
     :host {
       display: block;
       width: 100%;
+    }
+
+    * {
       box-sizing: border-box;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+      grid-template-columns:
+        minmax(
+          230px,
+          280px
+        )
+        minmax(0, 1fr);
       align-items: start;
-      gap: 24px;
+      gap: 28px;
+      width: 100%;
     }
 
     .sidebar {
       position: sticky;
       top: 24px;
-      min-width: 0;
-    }
-
-    .sidebar-content {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
+      overflow: hidden;
+      border: 1px solid
+        var(
+          --elan-color-divider,
+          rgb(33 26 29 / 10%)
+        );
+      border-radius: 16px;
+      background:
+        var(
+          --elan-color-surface,
+          #ffffff
+        );
+      padding: 20px;
     }
 
     .user-summary {
       display: flex;
-      align-items: center;
-      gap: 14px;
       min-width: 0;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid
+        var(
+          --elan-color-divider,
+          rgb(33 26 29 / 10%)
+        );
     }
 
-    .user-details {
+    .user-content {
       min-width: 0;
     }
 
     .user-name {
-      overflow: hidden;
       margin: 0;
+      overflow: hidden;
       color:
         var(
           --elan-color-text,
-          var(--color-text, #211a1d)
+          #211a1d
         );
       font-size: 1rem;
       font-weight: 700;
-      line-height: 1.35;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .user-email {
-      overflow: hidden;
-      margin: 4px 0 0;
-      color:
-        var(
-          --elan-color-text-muted,
-          var(--color-text-muted, #6f6267)
-        );
-      font-size: 0.82rem;
       line-height: 1.4;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .divider {
-      width: 100%;
-      height: 1px;
-      background: rgb(33 26 29 / 8%);
+    .user-email {
+      margin: 4px 0 0;
+      overflow: hidden;
+      color:
+        var(
+          --elan-color-text-muted,
+          #6f6267
+        );
+      font-size: 0.8rem;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .navigation-container {
+      margin-top: 16px;
     }
 
     .main-content {
       min-width: 0;
+      outline: none;
     }
 
-    @media (max-width: 900px) {
+    .main-content:focus-visible {
+      border-radius: 16px;
+      outline: 3px solid
+        rgb(
+          123 30 58 /
+          22%
+        );
+      outline-offset: 4px;
+    }
+
+    @media (
+      max-width: 900px
+    ) {
       .layout {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns:
+          minmax(0, 1fr);
+        gap: 20px;
       }
 
       .sidebar {
         position: static;
       }
-
-      .sidebar-content {
-        gap: 18px;
-      }
     }
 
-    @media (max-width: 600px) {
-      .layout {
-        gap: 18px;
+    @media (
+      max-width: 520px
+    ) {
+      .sidebar {
+        padding: 16px;
       }
     }
   `;
 
   render() {
-    const displayName =
-      this.userName.trim() || 'ELAN Customer';
-
-    const displayEmail =
-      this.userEmail.trim() || 'Account overview';
-
     return html`
+      <elan-skip-link
+        targetId="elan-main-content"
+      ></elan-skip-link>
+
       <div class="layout">
         <aside
           class="sidebar"
-          aria-label="Account menu"
+          aria-label="Account sidebar"
         >
-          <elan-surface-card
-            padding="small"
-            bordered
-            ariaLabel="Account navigation"
-          >
-            <div class="sidebar-content">
-              <div class="user-summary">
-                <elan-avatar
-                  size="medium"
-                  .src=${this.avatarUrl}
-                  .name=${displayName}
-                  .alt=${`${displayName} profile picture`}
-                ></elan-avatar>
+          <div class="user-summary">
+            <elan-avatar
+              .name=${this.userName}
+              .imageUrl=${this.avatarUrl}
+              size="medium"
+            ></elan-avatar>
 
-                <div class="user-details">
-                  <p class="user-name">
-                    ${displayName}
-                  </p>
+            <div class="user-content">
+              <p class="user-name">
+                ${this.userName}
+              </p>
 
-                  <p class="user-email">
-                    ${displayEmail}
-                  </p>
-                </div>
-              </div>
-
-              <div class="divider" aria-hidden="true"></div>
-
-              <elan-account-navigation
-                .currentPath=${this.currentPath}
-                .basePath=${this.basePath}
-              ></elan-account-navigation>
+              <p class="user-email">
+                ${this.userEmail}
+              </p>
             </div>
-          </elan-surface-card>
+          </div>
+
+          <div
+            class="navigation-container"
+          >
+            <elan-account-navigation
+              .currentPath=${this.currentPath}
+              .basePath=${this.basePath}
+            ></elan-account-navigation>
+          </div>
         </aside>
 
-        <main class="main-content">
+        <main
+          id="elan-main-content"
+          class="main-content"
+          tabindex="-1"
+        >
           <slot></slot>
         </main>
       </div>
@@ -177,6 +223,7 @@ export class ElanAccountLayout extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'elan-account-layout': ElanAccountLayout;
+    'elan-account-layout':
+      ElanAccountLayout;
   }
 }
