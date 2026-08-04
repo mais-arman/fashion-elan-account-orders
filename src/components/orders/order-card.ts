@@ -9,6 +9,7 @@ import {
   property,
 } from 'lit/decorators.js';
 
+import '@material/web/button/text-button.js';
 import '@material/web/icon/icon.js';
 
 import type {
@@ -83,6 +84,16 @@ export class ElanOrderCard extends LitElement {
           --elan-color-surface,
           var(--color-surface, #ffffff)
         );
+      transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+    }
+
+    .order-card:hover {
+      border-color:
+        rgb(123 30 58 / 28%);
+      box-shadow:
+        0 10px 26px rgb(33 26 29 / 8%);
     }
 
     .card-header {
@@ -205,7 +216,7 @@ export class ElanOrderCard extends LitElement {
     }
 
     .order-summary {
-      min-width: 150px;
+      min-width: 165px;
       text-align: end;
     }
 
@@ -254,6 +265,15 @@ export class ElanOrderCard extends LitElement {
       font-size: 17px;
     }
 
+    md-text-button {
+      margin-top: 12px;
+      --md-sys-color-primary:
+        var(
+          --elan-color-primary,
+          var(--color-primary, #7b1e3a)
+        );
+    }
+
     @media (max-width: 650px) {
       .card-header {
         flex-direction: column;
@@ -281,6 +301,14 @@ export class ElanOrderCard extends LitElement {
       .products {
         align-items: flex-start;
         flex-direction: column;
+      }
+    }
+
+    @media (
+      prefers-reduced-motion: reduce
+    ) {
+      .order-card {
+        transition: none;
       }
     }
   `;
@@ -317,14 +345,41 @@ export class ElanOrderCard extends LitElement {
     ).format(date);
   }
 
+  private openOrderDetails(): void {
+    if (!this.order) {
+      return;
+    }
+
+    this.dispatchEvent(
+      new CustomEvent(
+        'elan:navigate',
+        {
+          detail: {
+            path:
+              `/orders/${encodeURIComponent(
+                this.order.id,
+              )}`,
+            replace: false,
+          },
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+        },
+      ),
+    );
+  }
+
   render() {
     if (!this.order) {
       return html``;
     }
 
     const order = this.order;
+
     const status =
-      STATUS_PRESENTATION[order.status];
+      STATUS_PRESENTATION[
+        order.status
+      ];
 
     const visibleProducts =
       order.products.slice(0, 3);
@@ -451,6 +506,16 @@ export class ElanOrderCard extends LitElement {
                     </span>
                   </p>
                 `}
+
+            <md-text-button
+              @click=${this.openOrderDetails}
+            >
+              View details
+
+              <md-icon slot="icon">
+                arrow_forward
+              </md-icon>
+            </md-text-button>
           </div>
         </div>
       </article>
@@ -460,6 +525,7 @@ export class ElanOrderCard extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'elan-order-card': ElanOrderCard;
+    'elan-order-card':
+      ElanOrderCard;
   }
 }
