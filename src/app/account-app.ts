@@ -15,6 +15,7 @@ import '../pages/order-details-page';
 import '../pages/orders-page';
 import '../pages/profile-page';
 import '../pages/register-page';
+import '../pages/reviews-page';
 import '../pages/wishlist-page';
 
 import {
@@ -58,62 +59,16 @@ export class ElanAccountApp extends LitElement {
     );
 
   @state()
-  private currentUser:
-    User | null =
-      authService.getCurrentUser();
+  private currentUser: User | null =
+    authService.getCurrentUser();
 
   static styles = [
     ...globalStyles,
+
     css`
       :host {
         display: block;
         min-height: 100vh;
-      }
-
-      .placeholder-page {
-        display: grid;
-        min-height: 100vh;
-        padding:
-          var(--elan-space-3);
-        place-items: center;
-        background:
-          var(--elan-color-background);
-        box-sizing: border-box;
-      }
-
-      .placeholder-card {
-        width: min(100%, 560px);
-        padding:
-          var(--elan-space-4);
-        border: 1px solid
-          var(--elan-color-divider);
-        border-radius:
-          var(--elan-radius-card);
-        background:
-          var(--elan-color-surface);
-        box-shadow:
-          var(--elan-shadow-sm);
-        box-sizing: border-box;
-      }
-
-      .placeholder-card h1 {
-        margin: 0;
-        color:
-          var(--elan-color-text);
-        font-size: 1.75rem;
-        line-height: 1.25;
-      }
-
-      .placeholder-card p {
-        margin:
-          var(--elan-space-2)
-          0
-          0;
-        color:
-          var(
-            --elan-color-text-muted
-          );
-        line-height: 1.6;
       }
     `,
   ];
@@ -223,10 +178,10 @@ export class ElanAccountApp extends LitElement {
         `;
 
       case ROUTES.REVIEWS:
-        return this.renderComingSoon(
-          'Reviews',
-          'Reviews and ratings will be implemented in a later phase.',
-        );
+        return html`
+          <elan-reviews-page>
+          </elan-reviews-page>
+        `;
 
       default:
         return html`
@@ -234,20 +189,6 @@ export class ElanAccountApp extends LitElement {
           </elan-login-page>
         `;
     }
-  }
-
-  private renderComingSoon(
-    title: string,
-    description: string,
-  ) {
-    return html`
-      <main class="placeholder-page">
-        <section class="placeholder-card">
-          <h1>${title}</h1>
-          <p>${description}</p>
-        </section>
-      </main>
-    `;
   }
 
   private handleLocationChange =

@@ -1,12 +1,17 @@
 import type {
-  WishlistItem,
-  WishlistItemInput,
-  WishlistSummary,
-} from '../models/wishlist.model';
+  Review,
+  ReviewSummary,
+} from '../models/review.model';
 
 import type {
   User,
 } from '../models/user.model';
+
+import type {
+  WishlistItem,
+  WishlistItemInput,
+  WishlistSummary,
+} from '../models/wishlist.model';
 
 export interface UserLoggedInDetail {
   user: User;
@@ -53,4 +58,10 @@ export interface AddToCartDetail {
   selectedColor?: string;
   selectedSize?: string;
   source: 'wishlist';
+}
+
+export interface ReviewSubmittedDetail {
+  review: Review;
+  reviews: Review[];
+  summary: ReviewSummary;
 }
