@@ -555,7 +555,35 @@ window.dispatchEvent(
   }
 }
 ```
+### Order Completed
 
+```ts
+{
+  source: 'elan-cart-checkout',
+
+  orderId: 'ELN-2026-1001',
+
+  total: 160.24,
+
+  itemCount: 2,
+
+  currency: 'USD',
+
+  placedAt: '2026-08-06T14:30:00.000Z'
+}
+```
+
+### Order History Updated
+
+```ts
+{
+  order: Order,
+
+  orders: Order[],
+
+  totalOrders: 5
+}
+```
 ---
 
 ## 16. Accessibility
@@ -616,13 +644,11 @@ The project follows these implementation rules:
 
 - No backend
 - Mock authentication only
-- No real payment
-- No real email notifications
+- No real payment gateway
 - No server-side order processing
 - Data is browser-specific
 - Clearing browser storage removes mock data
-- Cross-microfrontend event contracts are not finalized
-- Final Shell integration is not implemented yet
+- Shell integration depends on the remaining microfrontends
 
 ---
 
@@ -635,8 +661,8 @@ Planned future work includes:
 - Connect real order APIs
 - Synchronize wishlist with the catalog
 - Connect the Cart microfrontend
-- Finalize event contracts
-- Generate a stable Web Component bundle
 - Integrate all microfrontends in a Shell application
+- Deploy the final Shell
+- Add internationalization at the application level
 - Deploy the final Shell
 - Add internationalization at the application level
