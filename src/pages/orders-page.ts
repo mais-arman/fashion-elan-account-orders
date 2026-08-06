@@ -18,10 +18,17 @@ import '../components/shared/elan-page-container';
 import '../components/shared/elan-section-header';
 import '../components/shared/elan-surface-card';
 
+import {
+  APP_EVENTS,
+} from '../events/event-names';
+
+import type {
+  OrderHistoryUpdatedDetail,
+} from '../events/event-types';
+
 import type {
   Order,
   OrderFilterStatus,
-  OrderInput,
 } from '../models/order.model';
 
 import type {
@@ -44,10 +51,6 @@ type OrderSearchChangedDetail = {
 
 type OrderFilterChangedDetail = {
   status: OrderFilterStatus;
-};
-
-type OrderCompletedDetail = {
-  order: Order | OrderInput;
 };
 
 @customElement('elan-orders-page')
@@ -166,15 +169,19 @@ export class ElanOrdersPage extends LitElement {
     this.loadPageData();
 
     window.addEventListener(
-      'elan:order-completed',
-      this.handleOrderCompleted as EventListener,
+      APP_EVENTS.ORDER_HISTORY_UPDATED,
+      this
+        .handleOrderHistoryUpdated as
+        EventListener,
     );
   }
 
   disconnectedCallback(): void {
     window.removeEventListener(
-      'elan:order-completed',
-      this.handleOrderCompleted as EventListener,
+      APP_EVENTS.ORDER_HISTORY_UPDATED,
+      this
+        .handleOrderHistoryUpdated as
+        EventListener,
     );
 
     super.disconnectedCallback();
@@ -309,53 +316,33 @@ export class ElanOrdersPage extends LitElement {
     this.selectedStatus = 'all';
   }
 
-  private handleOrderCompleted = (
+  private handleOrderHistoryUpdated = (
     event: Event,
   ): void => {
     const customEvent =
       event as CustomEvent<
-        OrderCompletedDetail
+        OrderHistoryUpdatedDetail
       >;
 
-    if (!customEvent.detail?.order) {
+    if (
+      !customEvent.detail?.order ||
+      !Array.isArray(
+        customEvent.detail.orders,
+      )
+    ) {
       return;
     }
 
-    try {
-      const newOrder =
-        orderService.addOrder(
-          customEvent.detail.order,
-        );
+    this.orders = [
+      ...customEvent.detail.orders,
+    ];
 
-      this.orders =
-        orderService.getOrders();
+    this.successMessage =
+      `Order ${customEvent.detail.order.orderNumber} was added successfully.`;
 
-      this.successMessage =
-        `Order ${newOrder.orderNumber} was added successfully.`;
-
-      this.errorMessage = '';
-      this.selectedStatus = 'all';
-      this.searchValue = '';
-
-      this.dispatchEvent(
-        new CustomEvent(
-          'elan:order-history-updated',
-          {
-            detail: {
-              orders: this.orders,
-              order: newOrder,
-            },
-            bubbles: true,
-            composed: true,
-          },
-        ),
-      );
-    } catch (error: unknown) {
-      this.errorMessage =
-        error instanceof OrderError
-          ? error.message
-          : 'Unable to add the completed order.';
-    }
+    this.errorMessage = '';
+    this.selectedStatus = 'all';
+    this.searchValue = '';
   };
 
   render() {

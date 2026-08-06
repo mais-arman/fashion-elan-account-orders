@@ -57,7 +57,10 @@ export interface Order {
 
 export type OrderInput = Omit<
   Order,
-  'id' | 'createdAt' | 'updatedAt'
+  | 'id'
+  | 'userId'
+  | 'createdAt'
+  | 'updatedAt'
 >;
 
 export type OrderFilterStatus =
