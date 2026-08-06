@@ -19,11 +19,17 @@ import '../pages/reviews-page';
 import '../pages/wishlist-page';
 
 import {
+  dispatchAppEvent,
+} from '../events/event-bus';
+
+import {
   APP_EVENTS,
 } from '../events/event-names';
 
 import type {
   NavigateDetail,
+  OrderCompletedDetail,
+  OrderHistoryUpdatedDetail,
   UserLoggedInDetail,
 } from '../events/event-types';
 
@@ -34,6 +40,11 @@ import type {
 import {
   authService,
 } from '../services/auth.service';
+
+import {
+  OrderIntegrationError,
+  orderIntegrationService,
+} from '../services/order-integration.service';
 
 import {
   globalStyles,
@@ -96,6 +107,11 @@ export class ElanAccountApp extends LitElement {
       this.handleUserLoggedOut,
     );
 
+    window.addEventListener(
+      APP_EVENTS.ORDER_COMPLETED,
+      this.handleOrderCompleted as EventListener,
+    );
+
     this.addEventListener(
       APP_EVENTS.NAVIGATE,
       this.handleNavigationRequest as EventListener,
@@ -123,6 +139,11 @@ export class ElanAccountApp extends LitElement {
     window.removeEventListener(
       APP_EVENTS.USER_LOGGED_OUT,
       this.handleUserLoggedOut,
+    );
+
+    window.removeEventListener(
+      APP_EVENTS.ORDER_COMPLETED,
+      this.handleOrderCompleted as EventListener,
     );
 
     this.removeEventListener(
@@ -256,6 +277,63 @@ export class ElanAccountApp extends LitElement {
         );
       }
     };
+
+  private handleOrderCompleted = (
+    event: Event,
+  ): void => {
+    const customEvent =
+      event as CustomEvent<
+        OrderCompletedDetail
+      >;
+
+    try {
+      const result =
+        orderIntegrationService
+          .importCompletedOrder(
+            customEvent.detail,
+          );
+
+      if (
+        result.status ===
+        'duplicate'
+      ) {
+        console.info(
+          `[ELAN Account] Order ${result.order.orderNumber} already exists.`,
+        );
+
+        return;
+      }
+
+      const detail:
+        OrderHistoryUpdatedDetail = {
+        order: result.order,
+        orders: result.orders,
+        totalOrders:
+          result.orders.length,
+      };
+
+      dispatchAppEvent(
+        APP_EVENTS.ORDER_HISTORY_UPDATED,
+        detail,
+      );
+    } catch (error: unknown) {
+      if (
+        error instanceof
+          OrderIntegrationError
+      ) {
+        console.warn(
+          `[ELAN Account] ${error.message}`,
+        );
+
+        return;
+      }
+
+      console.error(
+        '[ELAN Account] Unable to import the completed order.',
+        error,
+      );
+    }
+  };
 
   private applyRouteGuard(): void {
     const isAuthenticated =

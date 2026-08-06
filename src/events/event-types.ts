@@ -1,4 +1,8 @@
 import type {
+  Order,
+} from '../models/order.model';
+
+import type {
   CustomerProfile,
   EditableCustomerProfile,
 } from '../models/profile.model';
@@ -37,9 +41,30 @@ export interface ProfileUpdatedDetail {
   >;
 }
 
+export type NavigationSource =
+  | 'elan-catalog'
+  | 'elan-cart-checkout'
+  | 'elan-account';
+
 export interface NavigateDetail {
   path: string;
   replace?: boolean;
+  source?: NavigationSource;
+}
+
+export interface OrderCompletedDetail {
+  source: 'elan-cart-checkout';
+  orderId: string;
+  total: number;
+  itemCount: number;
+  currency: string;
+  placedAt: string;
+}
+
+export interface OrderHistoryUpdatedDetail {
+  order: Order;
+  orders: Order[];
+  totalOrders: number;
 }
 
 export interface WishlistItemAddedDetail {
