@@ -72,9 +72,7 @@ export class ElanAccountApp extends LitElement {
 
   @state()
   private currentRoute: AppRoute =
-    resolveRoute(
-      window.location.pathname,
-    );
+    resolveRoute(window.location.pathname);
 
   @state()
   private currentUser: User | null =
@@ -162,10 +160,7 @@ export class ElanAccountApp extends LitElement {
   }
 
   protected willUpdate(
-    changedProperties: Map<
-      PropertyKey,
-      unknown
-    >,
+    changedProperties: Map<PropertyKey, unknown>,
   ): void {
     if (
       changedProperties.has('route')
@@ -239,6 +234,10 @@ export class ElanAccountApp extends LitElement {
     }
   }
 
+  private get isEmbedded(): boolean {
+    return this.route.trim().length > 0;
+  }
+
   private get activePath(): string {
     const providedRoute =
       this.route.trim();
@@ -271,9 +270,46 @@ export class ElanAccountApp extends LitElement {
     this.applyRouteGuard();
   }
 
+  private navigate(
+    path: string,
+    replace = false,
+  ): void {
+    /*
+     * Standalone mode:
+     * this microfrontend owns the browser URL.
+     */
+    if (!this.isEmbedded) {
+      requestNavigation(
+        path,
+        replace,
+      );
+
+      return;
+    }
+
+    /*
+     * Shell mode:
+     * the shell owns the browser URL.
+     *
+     * We only report the requested navigation.
+     */
+    dispatchAppEvent<NavigateDetail>(
+      APP_EVENTS.NAVIGATE,
+      {
+        source: 'elan-account',
+        path,
+        replace,
+      },
+    );
+  }
+
   private handleLocationChange =
     (): void => {
-      if (this.route.trim()) {
+      /*
+       * Ignore browser popstate while embedded.
+       * The shell will update the route property.
+       */
+      if (this.isEmbedded) {
         return;
       }
 
@@ -284,9 +320,7 @@ export class ElanAccountApp extends LitElement {
     event: Event,
   ): void => {
     const customEvent =
-      event as CustomEvent<
-        NavigateDetail
-      >;
+      event as CustomEvent<NavigateDetail>;
 
     const requestedPath =
       customEvent.detail?.path;
@@ -295,26 +329,37 @@ export class ElanAccountApp extends LitElement {
       return;
     }
 
-    if (this.route.trim()) {
+    /*
+     * In standalone mode, child page navigation
+     * needs to be converted into real history
+     * navigation by this root component.
+     */
+    if (!this.isEmbedded) {
+      customEvent.stopPropagation();
+
+      requestNavigation(
+        requestedPath,
+        customEvent.detail.replace ??
+          false,
+      );
+
       return;
     }
 
-    customEvent.stopPropagation();
-
-    requestNavigation(
-      requestedPath,
-      customEvent.detail.replace ??
-        false,
-    );
+    /*
+     * In shell mode we intentionally do NOT
+     * stop propagation.
+     *
+     * The original elan:navigate event must
+     * escape the shadow root and reach the shell.
+     */
   };
 
   private handleUserLoggedIn = (
     event: Event,
   ): void => {
     const customEvent =
-      event as CustomEvent<
-        UserLoggedInDetail
-      >;
+      event as CustomEvent<UserLoggedInDetail>;
 
     this.currentUser =
       customEvent.detail.user;
@@ -330,7 +375,7 @@ export class ElanAccountApp extends LitElement {
         this.currentRoute !==
         ROUTES.LOGIN
       ) {
-        requestNavigation(
+        this.navigate(
           ROUTES.LOGIN,
           true,
         );
@@ -341,9 +386,7 @@ export class ElanAccountApp extends LitElement {
     event: Event,
   ): void => {
     const customEvent =
-      event as CustomEvent<
-        OrderCompletedDetail
-      >;
+      event as CustomEvent<OrderCompletedDetail>;
 
     try {
       const result =
@@ -365,11 +408,11 @@ export class ElanAccountApp extends LitElement {
 
       const detail:
         OrderHistoryUpdatedDetail = {
-        order: result.order,
-        orders: result.orders,
-        totalOrders:
-          result.orders.length,
-      };
+          order: result.order,
+          orders: result.orders,
+          totalOrders:
+            result.orders.length,
+        };
 
       dispatchAppEvent(
         APP_EVENTS.ORDER_HISTORY_UPDATED,
@@ -378,7 +421,7 @@ export class ElanAccountApp extends LitElement {
     } catch (error: unknown) {
       if (
         error instanceof
-          OrderIntegrationError
+        OrderIntegrationError
       ) {
         console.warn(
           `[ELAN Account] ${error.message}`,
@@ -404,7 +447,7 @@ export class ElanAccountApp extends LitElement {
       ) &&
       !isAuthenticated
     ) {
-      requestNavigation(
+      this.navigate(
         ROUTES.LOGIN,
         true,
       );
@@ -421,7 +464,7 @@ export class ElanAccountApp extends LitElement {
           ROUTES.REGISTER
       )
     ) {
-      requestNavigation(
+      this.navigate(
         ROUTES.PROFILE,
         true,
       );
