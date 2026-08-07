@@ -7,6 +7,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -46,6 +47,11 @@ type MaterialValueField = HTMLElement & {
 
 @customElement('elan-edit-profile-page')
 export class ElanEditProfilePage extends LitElement {
+  @property({
+    type: String,
+  })
+  route = '';
+
   @state()
   private profile: CustomerProfile | null = null;
 
@@ -431,21 +437,37 @@ export class ElanEditProfilePage extends LitElement {
     );
   }
 
-  private navigateToProfile(): void {
-    const basePath =
-      window.location.pathname.startsWith(
-        '/account',
-      )
-        ? '/account'
-        : '';
+  private get currentPath(): string {
+    const providedRoute =
+      this.route.trim();
 
+    if (providedRoute) {
+      return providedRoute;
+    }
+
+    return window.location.pathname;
+  }
+
+  private get accountBasePath(): string {
+    return this.currentPath.startsWith(
+      '/account',
+    )
+      ? '/account'
+      : '';
+  }
+
+  private navigateToProfile(): void {
     this.dispatchEvent(
       new CustomEvent('elan:navigate', {
         detail: {
-          path: `${basePath}/profile`,
+          path:
+            `${this.accountBasePath}/profile`,
+          replace: false,
+          source: 'elan-account',
         },
         bubbles: true,
         composed: true,
+        cancelable: true,
       }),
     );
   }
@@ -473,19 +495,11 @@ export class ElanEditProfilePage extends LitElement {
       `;
     }
 
-    const currentPath =
-      window.location.pathname;
-
-    const basePath =
-      currentPath.startsWith('/account')
-        ? '/account'
-        : '';
-
     return html`
       <elan-page-container size="wide">
         <elan-account-layout
-          .currentPath=${currentPath}
-          .basePath=${basePath}
+          .currentPath=${this.currentPath}
+          .basePath=${this.accountBasePath}
           .userName=${this.displayName}
           .userEmail=${
             this.profile?.email ?? ''

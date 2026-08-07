@@ -6,6 +6,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -63,6 +64,12 @@ import {
 
 @customElement('elan-account-app')
 export class ElanAccountApp extends LitElement {
+  @property({
+    type: String,
+    reflect: true,
+  })
+  route = '';
+
   @state()
   private currentRoute: AppRoute =
     resolveRoute(
@@ -117,7 +124,7 @@ export class ElanAccountApp extends LitElement {
       this.handleNavigationRequest as EventListener,
     );
 
-    this.applyRouteGuard();
+    this.syncRoute();
   }
 
   disconnectedCallback(): void {
@@ -154,6 +161,19 @@ export class ElanAccountApp extends LitElement {
     super.disconnectedCallback();
   }
 
+  protected willUpdate(
+    changedProperties: Map<
+      PropertyKey,
+      unknown
+    >,
+  ): void {
+    if (
+      changedProperties.has('route')
+    ) {
+      this.syncRoute();
+    }
+  }
+
   render() {
     switch (this.currentRoute) {
       case ROUTES.LOGIN:
@@ -170,59 +190,94 @@ export class ElanAccountApp extends LitElement {
 
       case ROUTES.PROFILE:
         return html`
-          <elan-profile-page>
-          </elan-profile-page>
+          <elan-profile-page
+            .route=${this.activePath}
+          ></elan-profile-page>
         `;
 
       case ROUTES.EDIT_PROFILE:
         return html`
-          <elan-edit-profile-page>
-          </elan-edit-profile-page>
+          <elan-edit-profile-page
+            .route=${this.activePath}
+          ></elan-edit-profile-page>
         `;
 
       case ROUTES.ORDERS:
         return html`
-          <elan-orders-page>
-          </elan-orders-page>
+          <elan-orders-page
+            .route=${this.activePath}
+          ></elan-orders-page>
         `;
 
       case ROUTES.ORDER_DETAILS:
         return html`
-          <elan-order-details-page>
-          </elan-order-details-page>
+          <elan-order-details-page
+            .route=${this.activePath}
+          ></elan-order-details-page>
         `;
 
       case ROUTES.WISHLIST:
         return html`
-          <elan-wishlist-page>
-          </elan-wishlist-page>
+          <elan-wishlist-page
+            .route=${this.activePath}
+          ></elan-wishlist-page>
         `;
 
       case ROUTES.REVIEWS:
         return html`
-          <elan-reviews-page>
-          </elan-reviews-page>
+          <elan-reviews-page
+            .route=${this.activePath}
+          ></elan-reviews-page>
         `;
 
       default:
         return html`
-          <elan-login-page>
-          </elan-login-page>
+          <elan-profile-page
+            .route=${this.activePath}
+          ></elan-profile-page>
         `;
     }
   }
 
+  private get activePath(): string {
+    const providedRoute =
+      this.route.trim();
+
+    if (providedRoute) {
+      return providedRoute;
+    }
+
+    return window.location.pathname;
+  }
+
+  private syncRoute(): void {
+    const activePath =
+      this.activePath;
+
+    if (
+      activePath === '/account' ||
+      activePath === '/'
+    ) {
+      this.currentRoute =
+        ROUTES.PROFILE;
+    } else {
+      this.currentRoute =
+        resolveRoute(activePath);
+    }
+
+    this.currentUser =
+      authService.getCurrentUser();
+
+    this.applyRouteGuard();
+  }
+
   private handleLocationChange =
     (): void => {
-      this.currentRoute =
-        resolveRoute(
-          window.location.pathname,
-        );
+      if (this.route.trim()) {
+        return;
+      }
 
-      this.currentUser =
-        authService.getCurrentUser();
-
-      this.applyRouteGuard();
+      this.syncRoute();
     };
 
   private handleNavigationRequest = (
@@ -237,6 +292,10 @@ export class ElanAccountApp extends LitElement {
       customEvent.detail?.path;
 
     if (!requestedPath) {
+      return;
+    }
+
+    if (this.route.trim()) {
       return;
     }
 
