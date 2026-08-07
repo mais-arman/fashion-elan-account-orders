@@ -1,201 +1,615 @@
 # ELAN — Account & Orders Microfrontend
 
-A responsive Account, Profile, Orders, Wishlist, and Reviews experience for ELAN, a fictional fashion and apparel marketplace.
+Account & Orders is an independently developed Micro Frontend for the **ELAN Fashion & Apparel Marketplace**.
 
-This application is one independently developed microfrontend in a university microfrontend project. It is built with Lit, TypeScript, Material Web, and Vite.
+It provides the customer account experience, including authentication, profile management, saved addresses, order history, order details, wishlist management, and product reviews.
 
-The application currently runs independently and exposes a root Web Component:
+The microfrontend is implemented as a reusable **Web Component** using **Lit + TypeScript + Material Web** and can run either:
+
+- as a standalone application
+- or embedded inside the ELAN Shell application
+
+---
+
+## Project Information
+
+**Project:** ELAN — Fashion & Apparel Marketplace  
+**Microfrontend:** Account & Orders  
+**Framework:** Lit + TypeScript  
+**UI:** Material Web  
+**Build Tool:** Vite  
+**Integration:** Web Components + Custom Events  
+
+### Root Web Component
 
 ```html
 <elan-account-app></elan-account-app>
 ```
 
-Communication with the future Shell application and the other microfrontends is implemented through browser `CustomEvent` contracts.
+---
+
+# Live Deployment
+
+## Standalone Application
+
+https://fashion-elan-account-orders.vercel.app/
+
+## Stable JavaScript Bundle
+
+https://fashion-elan-account-orders.vercel.app/mfe/elan-account.js
+
+## Stable CSS Bundle
+
+https://fashion-elan-account-orders.vercel.app/mfe/elan-account.css
+
+## Microfrontend Test Page
+
+https://fashion-elan-account-orders.vercel.app/mfe-test.html
 
 ---
 
-## 1. Project Overview
+# Repository
 
-ELAN is a university microfrontend e-commerce project developed by a team of three students.
-
-The application is divided into three independently developed areas:
-
-| Area | Framework | UI Library |
-|---|---|---|
-| Catalog & Discovery | React | Material UI |
-| Cart & Checkout | Vue | Vuetify |
-| Account & Orders | Lit + TypeScript | Material Web |
-
-This repository contains the **Account & Orders** microfrontend only.
-
-Repository:
-
-```text
 https://github.com/mais-arman/fashion-elan-account-orders
-```
 
 ---
 
-## 2. Assigned Responsibility
+# Main Features
 
-This microfrontend is responsible for the customer account journey:
+## Authentication
+
+The project currently uses mock frontend authentication for the university project.
+
+Supported functionality:
+
+- Register
+- Login
+- Logout
+- Route Guards
+- Session persistence
+
+Authentication currently uses:
+
+- `localStorage`
+- `sessionStorage`
+- SHA-256 mock password hashing
+
+> Authentication is intentionally mocked. No backend authentication, JWT, or production identity provider is used.
+
+---
+
+## Profile Management
+
+Customers can:
+
+- View account information
+- Edit profile information
+- View account statistics
+- Manage customer information
+- Manage saved addresses
+
+---
+
+## Orders
+
+The Account microfrontend provides:
+
+- Order History
+- Order Search
+- Order Status Filters
+- Dynamic Order Details
+- Order Timeline
+- Product List
+- Shipping Information
+- Price Summary
+- Payment Status
+- Estimated Delivery Date
+- Completed order integration from Cart & Checkout
+
+Orders are stored per authenticated user.
+
+Example storage key:
 
 ```text
-Authentication
-→ Profile Management
-→ Address Management
-→ Order History
-→ Order Details
-→ Wishlist
-→ Reviews & Ratings
+elan:orders:<userId>
 ```
+
 ---
 
-## 3. Main Features
+## Wishlist
 
-### Authentication
+Wishlist functionality includes:
 
-- Mock login
-- Mock registration
-- Session persistence
-- Route protection
-- Logout
-- SHA-256 mock password hashing
-- `localStorage` for mock accounts
-- `sessionStorage` for the active session
-
-Authentication is intentionally mocked for the university frontend demonstration.
-
-It is not a production authentication system.
-
-A future backend implementation can replace the current authentication service without requiring major changes to the UI components.
-
-### Profile Management
-
-- Profile dashboard
-- Edit personal information
-- Profile avatar display
-- Profile validation
-- Address management
-- Add address
-- Edit address
-- Delete address with confirmation
-- Set default address
-- Success and error feedback
-
-### Orders
-
-- Order history
-- Search by order number
-- Filter by order status
-- Loading state
-- Empty state
-- Responsive order cards
-- Order status chips
-- Order history updates
-
-### Order Details
-
-- Dynamic order route
-- Product list
-- Shipping address
-- Price summary
-- Payment status
-- Order timeline
-- Order-not-found state
-- Responsive layout
-
-### Wishlist
-
-- Mock initial wishlist data
-- LocalStorage persistence
-- Search by product, brand, category, color, or size
-- Sort by newest, oldest, price, or name
-- Discount display
-- Availability status
-- Add product to cart event
-- Remove item with confirmation
-- Clear wishlist with confirmation
-- Empty state
-- Search-empty state
+- Add items
+- Remove items
+- Clear wishlist
+- Search
+- Sorting
 - Responsive product grid
+- Empty state
+- Add item to cart
+- Local persistence
 
-### Reviews & Ratings
+Wishlist communicates with the Cart microfrontend using Custom Events.
 
-- Products from delivered orders can be reviewed
-- One review per product per order
-- Interactive 1–5 star rating
-- Keyboard-accessible star selection
-- Review title and comment validation
-- LocalStorage persistence
-- Published reviews list
+---
+
+## Reviews
+
+The Reviews section includes:
+
+- Interactive star rating
+- Review form
+- Review validation
+- Published reviews
 - Review summary
-- Average rating calculation
-- Delete review with confirmation
-- Review submission event
+- Delete review
+- Local persistence
 
 ---
 
-## 4. Technology Stack
+# Architecture
 
-| Purpose | Technology |
-|---|---|
-| Framework | Lit |
-| Language | TypeScript |
-| UI Components | Material Web |
-| Build Tool | Vite |
-| Icons | Material Symbols and local SVG icons |
-| Typography | Roboto |
-| State | Lit reactive properties and services |
-| Persistence | LocalStorage and SessionStorage |
-| Integration | Web Components and Custom Events |
-| Package Manager | npm |
-| Version Control | Git and GitHub |
+The Account & Orders microfrontend follows a component-based architecture.
 
----
-
-## 5. Design System
-
-The project follows Material Design 3 principles.
-
-### Colors
-
-| Token | Value |
-|---|---|
-| Primary | `#7B1E3A` |
-| Secondary | `#C8A27A` |
-| Background | `#FFF9F6` |
-| Surface | `#FFFFFF` |
-| Text | `#211A1D` |
-| Muted Text | `#6F6267` |
-| Error | `#BA1A1A` |
-
-### UI Rules
-
-- Roboto typography
-- 8px spacing system
-- 16px card radius
-- 12px input radius
-- Soft low-contrast shadows
-- Responsive layouts
-- Minimal and purposeful motion
-- Compatible visual language across MUI, Vuetify, and Material Web
-
----
-
-## 6. Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/mais-arman/fashion-elan-account-orders.git
+```text
+Account & Orders
+│
+├── App
+│   ├── Routing
+│   ├── Route Guards
+│   └── Shell Integration
+│
+├── Pages
+│   ├── Login
+│   ├── Register
+│   ├── Profile
+│   ├── Edit Profile
+│   ├── Orders
+│   ├── Order Details
+│   ├── Wishlist
+│   └── Reviews
+│
+├── Components
+│   ├── Account Layout
+│   ├── Navigation
+│   ├── Orders
+│   ├── Addresses
+│   ├── Reviews
+│   └── Shared UI
+│
+├── Services
+│   ├── Authentication
+│   ├── Profile
+│   ├── Orders
+│   ├── Order Integration
+│   ├── Wishlist
+│   └── Reviews
+│
+└── Events
+    ├── Event Names
+    ├── Event Types
+    └── Event Bus
 ```
 
-Open the project:
+---
 
-```bash
-cd fashion-elan-account-orders
+# Exposed Routes
+
+The Account & Orders microfrontend owns the following routes.
+
+| Route | Description |
+|---|---|
+| `/account` | Account entry / customer dashboard |
+| `/login` | Customer login |
+| `/register` | Customer registration |
+| `/profile` | Customer profile |
+| `/profile/edit` | Edit customer profile |
+| `/orders` | Order history |
+| `/orders/:orderId` | Dynamic order details |
+| `/wishlist` | Customer wishlist |
+| `/reviews` | Reviews and ratings |
+
+The microfrontend also supports Account-prefixed routes when embedded:
+
+```text
+/account/profile
+/account/profile/edit
+/account/orders
+/account/orders/:orderId
+/account/wishlist
+/account/reviews
 ```
+
+---
+
+# Shell-Controlled Routing
+
+When the microfrontend runs standalone, it can use browser navigation normally.
+
+When embedded inside the ELAN Shell, the **Shell owns the browser URL**.
+
+The Shell supplies the current route using the `route` property:
+
+```html
+<elan-account-app
+  route="/account/orders"
+></elan-account-app>
+```
+
+The Account element reacts to route changes without requiring a page reload.
+
+Example:
+
+```js
+const account =
+  document.querySelector(
+    'elan-account-app',
+  );
+
+account.route =
+  '/account/orders';
+```
+
+This allows the Shell to coordinate navigation between React, Vue, and Lit microfrontends without multiple routers competing for browser history.
+
+---
+
+# Integration Method
+
+The ELAN project integrates microfrontends using:
+
+- Web Components
+- Browser Custom Events
+- Shell-controlled routing
+- Independently deployed bundles
+
+No microfrontend imports another microfrontend's source code.
+
+---
+
+# Custom Events
+
+## Events Emitted by Account & Orders
+
+| Event | Purpose |
+|---|---|
+| `elan:user-logged-in` | Customer successfully logged in |
+| `elan:user-registered` | Customer successfully registered |
+| `elan:user-logged-out` | Customer logged out |
+| `elan:profile-updated` | Customer profile changed |
+| `elan:navigate` | Requests Shell navigation |
+| `elan:wishlist-item-added` | Wishlist item added |
+| `elan:wishlist-item-removed` | Wishlist item removed |
+| `elan:wishlist-updated` | Wishlist state changed |
+| `elan:add-to-cart` | Sends a wishlist item to Cart |
+| `elan:review-submitted` | Customer publishes a review |
+| `elan:order-history-updated` | Order history changed after importing an order |
+
+---
+
+# Events Consumed by Account & Orders
+
+| Event | Source | Purpose |
+|---|---|---|
+| `elan:order-completed` | Cart & Checkout | Imports a completed checkout into Account order history |
+
+---
+
+# Navigation Event
+
+Account requests navigation using:
+
+```text
+elan:navigate
+```
+
+Example payload:
+
+```ts
+interface NavigateDetail {
+  source?: 'elan-account';
+  path: string;
+  replace?: boolean;
+}
+```
+
+Example:
+
+```ts
+{
+  source: 'elan-account',
+  path: '/orders',
+  replace: false
+}
+```
+
+When embedded, the ELAN Shell handles the event and owns browser history.
+
+---
+
+# Add To Cart Event
+
+Wishlist items can be sent to the Cart microfrontend using:
+
+```text
+elan:add-to-cart
+```
+
+Payload:
+
+```ts
+interface AddToCartDetail {
+  productId: string;
+  name: string;
+  price: number;
+  currency: string;
+  imageUrl: string;
+  quantity: number;
+
+  selectedColor?: string;
+  selectedSize?: string;
+
+  source:
+    | 'wishlist'
+    | 'catalog'
+    | 'product-details';
+}
+```
+
+Example:
+
+```ts
+{
+  productId: 'product-101',
+  name: 'Classic Blazer',
+  price: 89.99,
+  currency: 'USD',
+  imageUrl: '/images/blazer.webp',
+  quantity: 1,
+  selectedColor: 'Burgundy',
+  selectedSize: 'M',
+  source: 'wishlist'
+}
+```
+
+---
+
+# Completed Order Integration
+
+Cart & Checkout notifies Account when checkout succeeds using:
+
+```text
+elan:order-completed
+```
+
+Payload:
+
+```ts
+interface OrderCompletedDetail {
+  source: 'elan-cart-checkout';
+
+  orderId: string;
+
+  total: number;
+
+  itemCount: number;
+
+  currency: string;
+
+  placedAt: string;
+}
+```
+
+Example:
+
+```ts
+{
+  source: 'elan-cart-checkout',
+  orderId: 'ELN-2026-1001',
+  total: 160.24,
+  itemCount: 2,
+  currency: 'USD',
+  placedAt:
+    '2026-08-07T12:00:00.000Z'
+}
+```
+
+The event intentionally contains only a safe order summary.
+
+It does not contain:
+
+- Full card number
+- CVV
+- Card expiry date
+- Payment secrets
+- Authentication secrets
+
+---
+
+# Shared Order Store
+
+Before Cart dispatches `elan:order-completed`, it writes a safe order snapshot to shared browser storage.
+
+Storage key:
+
+```text
+elan:shared-orders:v1
+```
+
+Structure:
+
+```ts
+interface SharedOrderStore {
+  version: 1;
+
+  orders:
+    SharedOrderSnapshot[];
+}
+```
+
+Account performs the following process:
+
+```text
+Cart checkout succeeds
+        ↓
+Cart stores safe order snapshot
+        ↓
+elan:order-completed
+        ↓
+Account receives orderId
+        ↓
+Account reads shared order snapshot
+        ↓
+Account validates the order
+        ↓
+Account maps it to its Order model
+        ↓
+Account saves it to
+elan:orders:<userId>
+        ↓
+elan:order-history-updated
+```
+
+---
+
+# Order History Updated Event
+
+After successfully importing a new completed order, Account emits:
+
+```text
+elan:order-history-updated
+```
+
+Payload:
+
+```ts
+interface OrderHistoryUpdatedDetail {
+  order: Order;
+
+  orders: Order[];
+
+  totalOrders: number;
+}
+```
+
+This allows the currently visible Orders page and the ELAN Shell to react immediately to new purchases.
+
+---
+
+# Duplicate Order Protection
+
+Receiving the same:
+
+```text
+elan:order-completed
+```
+
+event multiple times does not create duplicate orders.
+
+Orders are checked using:
+
+```text
+order.id
+```
+
+and:
+
+```text
+order.orderNumber
+```
+
+before being added to the authenticated customer's order history.
+
+---
+
+# Browser Storage
+
+This university project currently uses browser storage rather than a backend database.
+
+| Data | Storage |
+|---|---|
+| Authentication | localStorage / sessionStorage |
+| Customer orders | `elan:orders:<userId>` |
+| Shared checkout orders | `elan:shared-orders:v1` |
+| Wishlist | localStorage |
+| Reviews | localStorage |
+| Profile data | localStorage |
+
+---
+
+# Web Component Bundle
+
+The production build exposes Account & Orders as a stable Web Component bundle.
+
+JavaScript:
+
+```text
+/mfe/elan-account.js
+```
+
+CSS:
+
+```text
+/mfe/elan-account.css
+```
+
+The JavaScript bundle registers:
+
+```html
+<elan-account-app></elan-account-app>
+```
+
+as a side effect.
+
+---
+
+# Example Shell Integration
+
+```html
+<link
+  rel="stylesheet"
+  href="https://fashion-elan-account-orders.vercel.app/mfe/elan-account.css"
+/>
+
+<script
+  type="module"
+  src="https://fashion-elan-account-orders.vercel.app/mfe/elan-account.js"
+></script>
+
+<elan-account-app
+  route="/account/profile"
+></elan-account-app>
+```
+
+The production ELAN Shell loads this bundle dynamically rather than copying Account source code.
+
+---
+
+# Technology Stack
+
+- Lit
+- TypeScript
+- Material Web
+- Material Symbols
+- Vite
+- npm
+- HTML
+- CSS
+- Web Components
+- Custom Events
+- Git
+- GitHub
+- Vercel
+
+---
+
+# Development
+
+## Requirements
+
+- Node.js 18+
+- npm
 
 Install dependencies:
 
@@ -203,36 +617,22 @@ Install dependencies:
 npm install
 ```
 
----
-
-## 7. Run Locally
-
-Start the Vite development server:
+Run development server:
 
 ```bash
 npm run dev
 ```
 
-Vite will display the local application URL, usually:
-
-```text
-http://localhost:5173
-```
-
----
-
-## 8. Production Build
-
-Create a production build:
+Build production files:
 
 ```bash
 npm run build
 ```
 
-The generated output is written to:
+TypeScript verification:
 
-```text
-dist/
+```bash
+npx tsc --noEmit
 ```
 
 Preview the production build:
@@ -241,428 +641,132 @@ Preview the production build:
 npm run preview
 ```
 
-The preview server usually runs on:
+---
+
+# Deployment
+
+The project is deployed using **Vercel**.
+
+Production:
 
 ```text
-http://localhost:4173
+https://fashion-elan-account-orders.vercel.app/
 ```
+
+Changes merged into the production GitHub branch trigger a new Vercel deployment.
 
 ---
 
-## 9. Application Routes
+# Integration Status
 
-The microfrontend supports standalone routes and Shell-prefixed routes.
-
-| Standalone Route | Shell Route | Page |
-|---|---|---|
-| `/login` | `/login` | Login |
-| `/register` | `/register` | Registration |
-| `/profile` | `/account/profile` | Profile |
-| `/profile/edit` | `/account/profile/edit` | Edit Profile |
-| `/orders` | `/account/orders` | Order History |
-| `/orders/:orderId` | `/account/orders/:orderId` | Order Details |
-| `/wishlist` | `/account/wishlist` | Wishlist |
-| `/reviews` | `/account/reviews` | Reviews |
-
-Protected routes redirect unauthenticated users to the login page.
-
-Authenticated users who open the login or registration route are redirected to the profile page.
-
----
-
-## 10. Root Web Component
-
-The root component is:
-
-```html
-<elan-account-app></elan-account-app>
-```
-
-The component is defined in:
+Account & Orders currently supports:
 
 ```text
-src/app/account-app.ts
+✅ Standalone application
+✅ Web Component root
+✅ Stable JS bundle
+✅ Stable CSS bundle
+✅ Vercel production deployment
+✅ Mock authentication
+✅ Profile management
+✅ Address management
+✅ Order history
+✅ Dynamic order details
+✅ Wishlist
+✅ Reviews
+✅ Shell-controlled routing
+✅ Custom event integration
+✅ Add-to-cart event
+✅ Completed order consumption
+✅ Shared order contract
+✅ Duplicate order protection
+✅ Order-history-updated event
+✅ Shell mounting
 ```
 
-The future Shell application will load the built JavaScript bundle and render this custom element.
-
-Example future usage:
-
-```html
-<script
-  type="module"
-  src="https://account-microfrontend.example.com/elan-account-app.js"
-></script>
-
-<elan-account-app></elan-account-app>
-```
-
-The final bundle URL and loading configuration will be completed during the Shell integration stage.
+Final end-to-end behavior depends on the other ELAN microfrontends being integrated into the shared Shell.
 
 ---
 
-## 11. Folder Structure
+# Current Limitations
+
+This project is a frontend-focused university microfrontend implementation.
+
+It intentionally does not include:
+
+- Backend API
+- Production authentication
+- JWT authentication
+- Server-side database
+- Real payment gateway
+- Server-side checkout
+- Server-side order processing
+
+Because mock data is stored in browser storage:
+
+- data is browser-specific
+- clearing browser storage removes mock data
+- shared order communication works only within the same browser environment
+
+---
+
+# Security Notes
+
+Sensitive payment information must never be stored in shared browser storage or sent through ELAN Custom Events.
+
+The shared order contract must never contain:
 
 ```text
-src/
-├── app/
-│   ├── account-app.ts
-│   ├── app-router.ts
-│   └── routes.ts
-│
-├── components/
-│   ├── account/
-│   ├── auth/
-│   ├── order-details/
-│   ├── orders/
-│   ├── reviews/
-│   ├── shared/
-│   └── wishlist/
-│
-├── data/
-│   ├── mock-orders.ts
-│   ├── mock-reviews.ts
-│   └── mock-wishlist.ts
-│
-├── events/
-│   ├── event-names.ts
-│   └── event-types.ts
-│
-├── models/
-│   ├── address.model.ts
-│   ├── order.model.ts
-│   ├── profile.model.ts
-│   ├── review.model.ts
-│   ├── user.model.ts
-│   └── wishlist.model.ts
-│
-├── pages/
-│   ├── edit-profile-page.ts
-│   ├── login-page.ts
-│   ├── order-details-page.ts
-│   ├── orders-page.ts
-│   ├── profile-page.ts
-│   ├── register-page.ts
-│   ├── reviews-page.ts
-│   └── wishlist-page.ts
-│
-├── services/
-│   ├── auth.service.ts
-│   ├── order.service.ts
-│   ├── profile.service.ts
-│   ├── review.service.ts
-│   └── wishlist.service.ts
-│
-├── styles/
-│   ├── design-tokens.ts
-│   └── global-styles.ts
-│
-├── utils/
-├── assets/
-└── tests/
+Full card number
+CVV
+Card expiry
+Payment tokens
+Authentication secrets
 ```
+
+The current mock authentication implementation is intended for academic demonstration only.
 
 ---
 
-## 12. Persistence
+# Team Microfrontend Architecture
 
-The project currently uses browser storage because no backend is implemented.
+ELAN consists of three independently developed microfrontends:
 
-### LocalStorage
+| Microfrontend | Framework |
+|---|---|
+| Catalog & Discovery | React + Material UI |
+| Cart & Checkout | Vue 3 + Vuetify |
+| Account & Orders | Lit + Material Web |
 
-Used for:
-
-- Mock user accounts
-- Profile information
-- Saved addresses
-- Order history
-- Wishlist items
-- Product reviews
-
-Example keys include:
+All three applications are integrated by the ELAN Shell using:
 
 ```text
-elan_wishlist
-elan:reviews:<userId>
+Web Components
++
+Custom Events
++
+Shell-controlled routing
 ```
 
-Other services use their own namespaced storage keys.
-
-### SessionStorage
-
-Used for:
-
-- Current authenticated session
-
-### Defensive Storage Handling
-
-Storage reads are protected with:
-
-- `try/catch`
-- Runtime value validation
-- Fallback data
-- Recovery from corrupted values
-
-The application should not crash when LocalStorage data is missing or malformed.
-
 ---
 
-## 13. Mock Authentication Disclaimer
+# Final Account & Orders Status
 
-The current authentication system is for academic demonstration purposes only.
-
-It uses:
-
-- LocalStorage
-- SessionStorage
-- Client-side SHA-256 mock hashing
-
-This implementation must not be used as a production authentication system.
-
-A production version should use:
-
-- A secure backend
-- Server-side password hashing
-- Secure sessions or access tokens
-- Authorization checks
-- Protected APIs
-- Secure cookie policies
-
-No secrets are stored in Vite environment variables.
-
----
-
-## 14. Custom Events
-
-The application communicates with the future Shell and other microfrontends through browser `CustomEvent` objects.
-
-Cross-boundary events use:
-
-```ts
-{
-  bubbles: true,
-  composed: true
-}
+```text
+Account & Orders
+        ✅ Feature Complete
+        ✅ Independently Deployable
+        ✅ Web Component Ready
+        ✅ Integration Ready
+        ✅ Shell Compatible
 ```
 
-This allows events to escape Shadow DOM boundaries and reach the Shell.
-
-### Authentication Events
-
-| Event | Description |
-|---|---|
-| `elan:user-logged-in` | User logged in |
-| `elan:user-registered` | User registered |
-| `elan:user-logged-out` | User logged out |
-| `elan:profile-updated` | Profile data changed |
-
-### Navigation Event
-
-| Event | Description |
-|---|---|
-| `elan:navigate` | Requests navigation from the Shell |
-
-### Order Events
-
-| Event | Description |
-|---|---|
-| `elan:order-completed` | A checkout microfrontend completed an order |
-| `elan:order-history-updated` | Account order history changed |
-
-### Wishlist Events
-
-| Event | Direction |
-|---|---|
-| `elan:wishlist-item-added` | Catalog → Account |
-| `elan:wishlist-item-removed` | Account or Catalog → Other applications |
-| `elan:wishlist-updated` | Account → Shell or Catalog |
-| `elan:add-to-cart` | Account → Cart |
-
-### Review Event
-
-| Event | Direction |
-|---|---|
-| `elan:review-submitted` | Account → Shell or Catalog |
-
-Event payloads are currently provisional and will be finalized with all team members before Shell integration.
+The remaining work belongs to final team integration and end-to-end testing.
 
 ---
 
-## 15. Event Payload Examples
+## ELAN Fashion & Apparel Marketplace
 
-### Add Product to Wishlist
+Account & Orders Microfrontend  
+Built with Lit + TypeScript + Material Web.
 
-```ts
-window.dispatchEvent(
-  new CustomEvent('elan:wishlist-item-added', {
-    detail: {
-      item: {
-        productId: 'product-101',
-        name: 'Tailored Burgundy Blazer',
-        category: 'Women / Jackets',
-        imageUrl: 'https://example.com/blazer.jpg',
-        price: 89.99,
-        originalPrice: 119.99,
-        currency: 'USD',
-        brand: 'ELAN',
-        color: 'Burgundy',
-        size: 'M',
-        inStock: true,
-      },
-    },
-    bubbles: true,
-    composed: true,
-  }),
-);
-```
-
-### Add Wishlist Product to Cart
-
-```ts
-{
-  productId: 'product-101',
-  name: 'Tailored Burgundy Blazer',
-  price: 89.99,
-  currency: 'USD',
-  imageUrl: 'https://example.com/blazer.jpg',
-  quantity: 1,
-  selectedColor: 'Burgundy',
-  selectedSize: 'M',
-  source: 'wishlist'
-}
-```
-
-### Review Submitted
-
-```ts
-{
-  review: {
-    id: 'review-id',
-    orderId: 'order-id',
-    orderNumber: 'EL-10458',
-    productId: 'product-101',
-    productName: 'Tailored Burgundy Blazer',
-    rating: 5,
-    title: 'Excellent quality',
-    comment: 'The material and fit are excellent.',
-    status: 'published'
-  },
-  reviews: [],
-  summary: {
-    totalReviews: 1,
-    averageRating: 5,
-    fiveStarReviews: 1
-  }
-}
-```
-### Order Completed
-
-```ts
-{
-  source: 'elan-cart-checkout',
-
-  orderId: 'ELN-2026-1001',
-
-  total: 160.24,
-
-  itemCount: 2,
-
-  currency: 'USD',
-
-  placedAt: '2026-08-06T14:30:00.000Z'
-}
-```
-
-### Order History Updated
-
-```ts
-{
-  order: Order,
-
-  orders: Order[],
-
-  totalOrders: 5
-}
-```
----
-
-## 16. Accessibility
-
-Accessibility improvements include:
-
-- Semantic layout elements
-- Real navigation links
-- `aria-current="page"`
-- Skip-to-content link
-- Keyboard-visible focus states
-- Keyboard-accessible star rating
-- Arrow-key rating navigation
-- Proper image alternative text
-- Labels for icon-only buttons
-- `role="alert"` for errors
-- `aria-live` for status messages
-- Accessible confirmation dialogs
-- Focus restoration after closing dialogs
-- Reduced-motion support
-
----
-
-## 17. Error Handling and UX
-
-The application includes:
-
-- Loading states
-- Empty states
-- Search-empty states
-- Not-found states
-- Image fallbacks
-- Runtime data validation
-- Friendly success and error messages
-- Confirmation dialogs before destructive actions
-- Duplicate-click protection
-- Disabled buttons while operations are in progress
-- No use of `window.alert()` or `window.confirm()`
-
----
-
-## 18. Development Rules
-
-The project follows these implementation rules:
-
-- Every Lit custom element is defined once
-- `HTMLElementTagNameMap` entries are not duplicated
-- Material Web field handlers use `event.currentTarget`
-- Errors use `catch (error: unknown)`
-- Authentication remains mocked until the frontend is complete
-- No backend is added inside this repository
-- Web Components and Custom Events remain the integration boundary
-- A build is run before completing every feature phase
-
----
-
-## 19. Current Limitations
-
-- No backend
-- Mock authentication only
-- No real payment gateway
-- No server-side order processing
-- Data is browser-specific
-- Clearing browser storage removes mock data
-- Shell integration depends on the remaining microfrontends
-
----
-
-## 20. Future Work
-
-Planned future work includes:
-
-- Replace mock services with API services
-- Connect secure backend authentication
-- Connect real order APIs
-- Synchronize wishlist with the catalog
-- Connect the Cart microfrontend
-- Integrate all microfrontends in a Shell application
-- Deploy the final Shell
-- Add internationalization at the application level
-- Deploy the final Shell
-- Add internationalization at the application level
