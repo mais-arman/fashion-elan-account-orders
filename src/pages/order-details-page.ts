@@ -7,6 +7,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -120,6 +121,11 @@ const PAYMENT_STATUS:
 
 @customElement('elan-order-details-page')
 export class ElanOrderDetailsPage extends LitElement {
+  @property({
+    type: String,
+  })
+  route = '';
+
   @state()
   private order: Order | null = null;
 
@@ -312,6 +318,21 @@ export class ElanOrderDetailsPage extends LitElement {
     this.loadPageData();
   }
 
+  protected willUpdate(
+    changedProperties: Map<
+      PropertyKey,
+      unknown
+    >,
+  ): void {
+    if (
+      changedProperties.has('route') &&
+      changedProperties.get('route') !==
+        undefined
+    ) {
+      this.loadPageData();
+    }
+  }
+
   private loadPageData(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -322,7 +343,7 @@ export class ElanOrderDetailsPage extends LitElement {
 
       const orderId =
         getOrderIdFromPath(
-          window.location.pathname,
+          this.currentPath,
         );
 
       if (!orderId) {
@@ -359,6 +380,13 @@ export class ElanOrderDetailsPage extends LitElement {
   }
 
   private get currentPath(): string {
+    const providedRoute =
+      this.route.trim();
+
+    if (providedRoute) {
+      return providedRoute;
+    }
+
     return window.location.pathname;
   }
 
@@ -398,6 +426,7 @@ export class ElanOrderDetailsPage extends LitElement {
             path:
               `${this.accountBasePath}${path}`,
             replace: false,
+            source: 'elan-account',
           },
           bubbles: true,
           composed: true,

@@ -7,6 +7,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -55,6 +56,9 @@ type OrderFilterChangedDetail = {
 
 @customElement('elan-orders-page')
 export class ElanOrdersPage extends LitElement {
+  @property({ type: String, reflect: true })
+  route = '';
+
   @state()
   private orders: Order[] = [];
 
@@ -278,7 +282,9 @@ export class ElanOrdersPage extends LitElement {
   }
 
   private get currentPath(): string {
-    return window.location.pathname;
+    const providedRoute = this.route.trim();
+
+    return providedRoute || window.location.pathname;
   }
 
   private get accountBasePath(): string {

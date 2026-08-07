@@ -7,6 +7,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -74,6 +75,9 @@ type MessageType =
 export class ElanReviewsPage
   extends LitElement
 {
+  @property({ type: String, reflect: true })
+  route = '';
+
   @state()
   private profile:
     CustomerProfile | null =

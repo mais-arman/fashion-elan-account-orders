@@ -55,24 +55,23 @@ export function resolveRoute(
     cleanPath === '/' ||
     cleanPath === ACCOUNT_PREFIX
   ) {
-    return ROUTES.LOGIN;
+    return ROUTES.PROFILE;
   }
 
-  return ROUTES.LOGIN;
+  return ROUTES.PROFILE;
 }
 
 export function requestNavigation(
   requestedPath: string,
   replace = false,
 ): void {
-  const destinationPath =
-    resolveDestinationPath(
-      requestedPath,
-    );
+  const normalizedRequestedPath =
+    normalizePath(requestedPath);
 
   const detail: NavigateDetail = {
-    path: destinationPath,
+    path: normalizedRequestedPath,
     replace,
+    source: 'elan-account',
   };
 
   const shouldNavigateLocally =
@@ -81,14 +80,35 @@ export function requestNavigation(
         APP_EVENTS.NAVIGATE,
         {
           detail,
+          bubbles: true,
+          composed: true,
           cancelable: true,
         },
       ),
     );
 
+  /*
+   * If a Shell application is listening to
+   * elan:navigate it calls preventDefault().
+   *
+   * In that case the Account microfrontend
+   * must not read or modify browser history.
+   */
   if (!shouldNavigateLocally) {
     return;
   }
+
+  /*
+   * No Shell handled the request.
+   *
+   * We are running as the standalone
+   * application, so local browser navigation
+   * is allowed.
+   */
+  const destinationPath =
+    resolveStandaloneDestinationPath(
+      normalizedRequestedPath,
+    );
 
   const currentPath =
     normalizePath(
@@ -152,17 +172,71 @@ export function getOrderIdFromPath(
   }
 
   try {
-    return decodeURIComponent(orderId);
-  } catch (error: unknown) {
+    return decodeURIComponent(
+      orderId,
+    );
+  } catch {
     return orderId;
   }
+}
+
+export function isAccountShellPath(
+  pathname: string,
+): boolean {
+  const cleanPath =
+    normalizePath(pathname);
+
+  if (
+    cleanPath ===
+      ACCOUNT_PREFIX ||
+    cleanPath.startsWith(
+      `${ACCOUNT_PREFIX}/`,
+    )
+  ) {
+    return true;
+  }
+
+  return (
+    cleanPath === ROUTES.LOGIN ||
+    cleanPath ===
+      ROUTES.REGISTER ||
+    cleanPath ===
+      ROUTES.PROFILE ||
+    cleanPath ===
+      ROUTES.EDIT_PROFILE ||
+    cleanPath ===
+      ROUTES.ORDERS ||
+    cleanPath ===
+      ROUTES.WISHLIST ||
+    cleanPath ===
+      ROUTES.REVIEWS ||
+    isOrderDetailsPath(cleanPath)
+  );
+}
+
+export function getAccountBasePath(
+  pathname: string,
+): string {
+  const cleanPath =
+    normalizePath(pathname);
+
+  return (
+    cleanPath === ACCOUNT_PREFIX ||
+    cleanPath.startsWith(
+      `${ACCOUNT_PREFIX}/`,
+    )
+  )
+    ? ACCOUNT_PREFIX
+    : '';
 }
 
 function isOrderDetailsPath(
   pathname: string,
 ): boolean {
   if (
-    !pathname.startsWith('/orders/')
+    !pathname.startsWith(
+      '/orders/',
+    )
   ) {
     return false;
   }
@@ -178,7 +252,7 @@ function isOrderDetailsPath(
   );
 }
 
-function resolveDestinationPath(
+function resolveStandaloneDestinationPath(
   requestedPath: string,
 ): string {
   const normalizedRequestedPath =
@@ -199,14 +273,21 @@ function resolveDestinationPath(
       normalizedRequestedPath,
     );
 
+  const currentPath =
+    normalizePath(
+      window.location.pathname,
+    );
+
   const currentlyUsesAccountPrefix =
-    window.location.pathname ===
+    currentPath ===
       ACCOUNT_PREFIX ||
-    window.location.pathname.startsWith(
+    currentPath.startsWith(
       `${ACCOUNT_PREFIX}/`,
     );
 
-  if (currentlyUsesAccountPrefix) {
+  if (
+    currentlyUsesAccountPrefix
+  ) {
     return `${ACCOUNT_PREFIX}${routeWithoutPrefix}`;
   }
 
@@ -216,7 +297,9 @@ function resolveDestinationPath(
 function removeAccountPrefix(
   pathname: string,
 ): string {
-  if (pathname === ACCOUNT_PREFIX) {
+  if (
+    pathname === ACCOUNT_PREFIX
+  ) {
     return '/';
   }
 
@@ -257,8 +340,11 @@ function normalizePath(
       : `/${withoutHash}`;
 
   if (
-    pathWithLeadingSlash.length > 1 &&
-    pathWithLeadingSlash.endsWith('/')
+    pathWithLeadingSlash.length >
+      1 &&
+    pathWithLeadingSlash.endsWith(
+      '/',
+    )
   ) {
     return pathWithLeadingSlash.slice(
       0,

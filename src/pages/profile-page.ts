@@ -7,6 +7,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -41,6 +42,9 @@ import {
 
 @customElement('elan-profile-page')
 export class ElanProfilePage extends LitElement {
+  @property({ type: String, reflect: true })
+  route = '';
+
   @state()
   private profile: CustomerProfile | null =
     null;
@@ -504,7 +508,9 @@ export class ElanProfilePage extends LitElement {
   }
 
   private get currentPath(): string {
-    return window.location.pathname;
+    const providedRoute = this.route.trim();
+
+    return providedRoute || window.location.pathname;
   }
 
   private get accountBasePath(): string {

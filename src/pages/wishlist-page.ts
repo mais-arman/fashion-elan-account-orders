@@ -7,6 +7,7 @@ import {
 
 import {
   customElement,
+  property,
   state,
 } from 'lit/decorators.js';
 
@@ -66,6 +67,9 @@ type WishlistMessageType =
 
 @customElement('elan-wishlist-page')
 export class ElanWishlistPage extends LitElement {
+  @property({ type: String, reflect: true })
+  route = '';
+
   @state()
   private wishlistItems: WishlistItem[] = [];
 
@@ -480,7 +484,9 @@ export class ElanWishlistPage extends LitElement {
   }
 
   private get currentPath(): string {
-    return window.location.pathname;
+    const providedRoute = this.route.trim();
+
+    return providedRoute || window.location.pathname;
   }
 
   private get accountBasePath(): string {
